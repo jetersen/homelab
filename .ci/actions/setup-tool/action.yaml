@@ -13,7 +13,7 @@ runs:
       env:
         TOOL: ${{ inputs.tool }}
       run: bash "$GITHUB_ACTION_PATH/check.sh"
-    - uses: https://github.com/pulumi/actions@96c7761824268174e0d2a4e8c7d75671eebd24a7 # v7.1.0
+    - uses: https://github.com/pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
       if: inputs.tool == 'pulumi' && steps.bundled.outputs.installed != 'true'
       with:
         pulumi-version: ${{ steps.bundled.outputs.version }}
