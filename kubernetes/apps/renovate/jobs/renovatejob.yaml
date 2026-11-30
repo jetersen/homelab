@@ -7,7 +7,7 @@ spec:
   # arrive through webhooks; routine events cannot rebase PRs outside the window.
   schedule: '17 6 * * *'
   suspend: false
-  image: forgejo.jetersen.dev/jetersen/homelab/renovate-worker:0.1.8@sha256:37cf0bc475ddfa73897c22c1c0834d69ce7aebe673f030186d118e3d720fc457
+  image: forgejo.jetersen.dev/jetersen/homelab/renovate-worker:0.1.9@sha256:608ab97cc4db1dacdd7588c62e2d2cde27a66bba8438150be2886d0631459906
   provider:
     name: forgejo
     endpoint: https://forgejo.jetersen.dev/api/v1
