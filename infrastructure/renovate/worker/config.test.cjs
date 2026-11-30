@@ -1,7 +1,7 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 process.env.RENOVATE_WORKER_TEST = "true";
-const { configure } = require("./config.cjs");
+const { configure, reportStartupFailure } = require("./config.cjs");
 const env = Object.fromEntries(
   [
     "RENOVATE_TOKEN",
@@ -62,4 +62,39 @@ test("missing credentials abort instead of silently skipping private dependencie
     configure({ env: {}, gate: async () => ({ packageRules: [] }) }),
     /Missing worker credential/,
   );
+});
+
+test("the policy and Renovate use one installation token per run", async () => {
+  let exchanges = 0;
+  const config = await configure({
+    env,
+    gate: async (_base, { getGithubToken }) => {
+      assert.equal(await getGithubToken(), "installation-token");
+      return { packageRules: [] };
+    },
+    token: async () => {
+      exchanges++;
+      return "installation-token";
+    },
+  });
+  assert.equal(exchanges, 1);
+  assert.equal(
+    config.hostRules.find((rule) => rule.hostType === "github").token,
+    "installation-token",
+  );
+});
+
+test("startup diagnostics keep the operation and status while omitting error contents", (t) => {
+  const log = t.mock.method(console, "error", () => {});
+  const error = Object.assign(new Error("sensitive response body"), {
+    startupOperation: "GitHub App token exchange",
+    status: 403,
+  });
+  assert.throws(
+    () => reportStartupFailure(error),
+    (received) => received === error,
+  );
+  assert.deepEqual(log.mock.calls[0].arguments, [
+    "Renovate startup failed during GitHub App token exchange (HTTP 403)",
+  ]);
 });

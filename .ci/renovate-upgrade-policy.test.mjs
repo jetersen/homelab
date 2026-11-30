@@ -8,6 +8,7 @@ import {
   cachedMatrices,
   completeCiliumPatchMatrix,
   fluxUpgradePolicy,
+  generate,
   liveVersions,
   policy,
   version,
@@ -331,6 +332,48 @@ function fluxCatalog(operator = "0.61.0", supportedFlux = ["2.9"]) {
   };
   return value;
 }
+
+test("authenticates only GitHub release lookups and fails closed if a lookup is rejected", async (t) => {
+  const liveBadges = badges();
+  for (const badge of Object.values(liveBadges)) {
+    badge.result = Date.now() / 1000;
+  }
+  const matrices = { ...fluxCatalog(), refreshedAt: new Date().toISOString() };
+  const githubRequests = [];
+  let radarrStatus = 200;
+  t.mock.method(globalThis, "fetch", async (url, { headers }) => {
+    const { hostname, pathname } = new URL(url);
+    if (hostname === "badges.example") {
+      assert.equal(headers.Authorization, undefined);
+      return Response.json(liveBadges[pathname.split("/").at(-1)]);
+    }
+    if (hostname === "forgejo.jetersen.dev") {
+      assert.notEqual(headers.Authorization, "Bearer github-fixture");
+      return Response.json(matrices);
+    }
+    assert.equal(hostname, "api.github.com");
+    githubRequests.push(pathname);
+    assert.equal(headers.Authorization, "Bearer github-fixture");
+    return Response.json(
+      { tag_name: "v1.2.3.4", prerelease: false, draft: false },
+      { status: pathname.includes("Radarr") ? radarrStatus : 200 },
+    );
+  });
+  const options = { getGithubToken: async () => "github-fixture" };
+  const result = await generate("https://badges.example", options);
+  assert.equal(result.packageRules.length, 13);
+  assert.deepEqual(githubRequests.sort(), [
+    "/repos/Prowlarr/Prowlarr/releases/latest",
+    "/repos/Radarr/Radarr/releases/latest",
+    "/repos/Sonarr/Sonarr/releases/latest",
+  ]);
+
+  radarrStatus = 403;
+  await assert.rejects(generate("https://badges.example", options), {
+    status: 403,
+    startupOperation: "requesting api.github.com/repos/Radarr/Radarr/releases/latest",
+  });
+});
 
 test("Flux 2.10 stays blocked on operator 0.61 even when operator 0.62 is published", () => {
   const value = fluxCatalog();

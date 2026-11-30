@@ -298,6 +298,8 @@ export async function completeCiliumPatchMatrix(catalog, live, fetcher = fetchTe
 }
 
 async function fetchText(url, headers = {}) {
+  const { hostname, pathname } = new URL(url);
+  const startupOperation = `requesting ${hostname}${pathname}`;
   let response;
   try {
     response = await fetch(url, {
@@ -307,15 +309,24 @@ async function fetchText(url, headers = {}) {
       redirect: "error",
     });
   } catch (error) {
-    throw new Error(`${error.cause?.message ?? error.message}: ${url}`, { cause: error });
+    throw Object.assign(
+      new Error(`${error.cause?.message ?? error.message}: ${url}`, { cause: error }),
+      { startupOperation },
+    );
   }
   if (!response.ok) {
-    throw new Error(`HTTP ${response.status}: ${url}`);
+    throw Object.assign(new Error(`HTTP ${response.status}: ${url}`), {
+      startupOperation,
+      status: response.status,
+    });
   }
   return response.text();
 }
 
-export async function generate(base = "https://upgrade-versions.jetersen.dev") {
+export async function generate(
+  base = "https://upgrade-versions.jetersen.dev",
+  { getGithubToken } = {},
+) {
   const entries = await Promise.all(
     ["node", "cilium", "envoy", "flux", "flux-operator", "cert-manager"].map(async (id) => [
       id,
@@ -353,13 +364,20 @@ export async function generate(base = "https://upgrade-versions.jetersen.dev") {
   };
   const fluxPolicy = fluxUpgradePolicy(catalog, live);
   result.urls["flux-operator"] = fluxPolicy.operatorSource;
+  const githubToken = await getGithubToken?.();
+  const githubHeaders = githubToken ? { Authorization: `Bearer ${githubToken}` } : {};
   result.packageRules.push(
     ...fluxPolicy.packageRules,
     ...(await Promise.all(
       Object.entries(arrProjects).map(async ([project, repository]) =>
         arrStableRule(
           project,
-          JSON.parse(await fetchText(`https://api.github.com/repos/${repository}/releases/latest`)),
+          JSON.parse(
+            await fetchText(
+              `https://api.github.com/repos/${repository}/releases/latest`,
+              githubHeaders,
+            ),
+          ),
         ),
       ),
     )),

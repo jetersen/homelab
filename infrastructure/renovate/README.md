@@ -17,7 +17,8 @@ For initial discovery or an immediate scan, annotate the RenovateJob with
 Use separate Forgejo tokens for bot repository writes, package reads, and webhook
 administration. Store them, the metadata-read GitHub App credentials, and registry
 credentials in the SOPS manifests. Actions OIDC tokens cannot be reused by pods.
-The worker exchanges the GitHub App key for a short-lived metadata token at startup.
+The worker exchanges the GitHub App key for a short-lived metadata token and
+reuses it for the compatibility gate's GitHub release lookups.
 Rotate credentials by updating the encrypted manifests;
 webhook authentication changes also require updating existing hook headers.
 
