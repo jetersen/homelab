@@ -65,7 +65,7 @@ spec:
         name: node-route
       containers:
       - name: app
-        image: forgejo.jetersen.dev/jetersen/music-assistant:candidate-2.11.0.dev2026112203-9258940af@sha256:97049249693b612e4c70e33d08ae195801bf669170a1efe0d9708fd75aca4d1f
+        image: forgejo.jetersen.dev/jetersen/music-assistant:candidate-2.11.0.dev2026112203-0bbfbcf9d@sha256:a6abd21638c97b5454b2ac13abe4daed361c9a6df3fcbcc056e15f57109801e3
         env:
         - name: HOME
           value: /data
