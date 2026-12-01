@@ -3,7 +3,7 @@ module github.com/jetersen/homelab/infrastructure/dns/compat
 go 1.27.3
 
 require (
-	codeberg.org/miekg/dns v0.6.148
+	codeberg.org/miekg/dns v0.6.151
 	github.com/DNSControl/dnscontrol/v5 v5.10.1
 )
 
