@@ -4,7 +4,7 @@ go 1.27.3
 
 require (
 	codeberg.org/miekg/dns v0.6.152
-	github.com/DNSControl/dnscontrol/v5 v5.10.1
+	github.com/DNSControl/dnscontrol/v5 v5.11.0
 )
 
 require (

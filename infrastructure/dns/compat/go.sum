@@ -76,6 +76,8 @@ github.com/DNSControl/dnscontrol/v5 v5.9.0 h1:LTUYGbtaw5ZhybLfvct5doW+01qqQA05iJ
 github.com/DNSControl/dnscontrol/v5 v5.9.0/go.mod h1:a5ealixSfMUn/n1L23+6zzloVrLaekdR0s9XrOba0hU=
 github.com/DNSControl/dnscontrol/v5 v5.10.1 h1:/npIfzGuuB8dsFNHTacAM0AlisyORb+azmY9y7ADgyI=
 github.com/DNSControl/dnscontrol/v5 v5.10.1/go.mod h1:B82DOkUsosg2Y/NwqLXKCAEvsnLBw2ebSJJCtpzc6bU=
+github.com/DNSControl/dnscontrol/v5 v5.11.0 h1:xd9Qf72BwbPDex9HpwNLqJllAsTLrCnAdHl5pPpWVyg=
+github.com/DNSControl/dnscontrol/v5 v5.11.0/go.mod h1:B82DOkUsosg2Y/NwqLXKCAEvsnLBw2ebSJJCtpzc6bU=
 github.com/DisposaBoy/JsonConfigReader v0.0.0-20201129172854-99cf318d67e7 h1:AJKJCKcb/psppPl/9CUiQQnTG+Bce0/cIweD5w5Q7aQ=
 github.com/DisposaBoy/JsonConfigReader v0.0.0-20201129172854-99cf318d67e7/go.mod h1:GCzqZQHydohgVLSIqRKZeTt8IGb1Y4NaFfim3H40uUI=
 github.com/G-Core/gcore-dns-sdk-go v0.3.3 h1:McILJSbJ5nOcT0MI0aBYhEuufCF329YbqKwFIN0RjCI=
