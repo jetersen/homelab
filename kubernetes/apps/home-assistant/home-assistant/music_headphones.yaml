@@ -4,7 +4,9 @@ template:
         unique_id: music_headphones_playback
         default_entity_id: binary_sensor.music_headphones_playback
         state: >-
-          {{ is_state('media_player.my_phone', 'playing') and
+          {{ (states.media_player
+             | selectattr('entity_id', 'match', '^media_player[.]my_phone(?:_[0-9]+)?$')
+             | selectattr('state', 'eq', 'playing') | list | count > 0) and
              'WH-1000XM6' in (state_attr('sensor.cph2709_bluetooth_connection',
              'connected_paired_devices') or []) | join(' ') }}
         # Android can pause or stop audio before reporting the Bluetooth disconnection.
@@ -15,6 +17,13 @@ script:
     alias: Return headphone music to Rocket at home
     mode: single
     sequence:
+      - variables:
+          phone_player: &online_phone >-
+            {% set phones = states.media_player
+             | selectattr('entity_id', 'match', '^media_player[.]my_phone(?:_[0-9]+)?$')
+             | rejectattr('state', 'in', ['unavailable', 'unknown']) | list %}
+            {{ ((phones | selectattr('state', 'eq', 'playing') | list) + phones)
+               | map(attribute='entity_id') | first | default('') }}
       - &music_return_allowed
         condition: and
         conditions:
@@ -33,14 +42,14 @@ script:
                  state_attr('sensor.cph2709_bluetooth_connection', 'connected_paired_devices') is not none and
                  'WH-1000XM6' not in (state_attr('sensor.cph2709_bluetooth_connection',
                  'connected_paired_devices') or []) | join(' ') and
-                 states('media_player.my_phone') in ['playing', 'paused', 'idle'] and
+                 states(phone_player) in ['playing', 'paused', 'idle'] and
                  states('media_player.rocket') in ['idle', 'paused', 'playing'] }}
       - action: music_assistant.get_queue
         target:
-          entity_id: media_player.my_phone
+          entity_id: "{{ phone_player }}"
         response_variable: phone_queue
       - condition: template
-        value_template: "{{ phone_queue.get('media_player.my_phone', {}).get('items', 0) > 0 }}"
+        value_template: "{{ phone_queue.get(phone_player, {}).get('items', 0) > 0 }}"
       - *music_return_allowed
       - variables:
           rocket_volume: "{{ state_attr('media_player.rocket', 'volume_level') }}"
@@ -99,7 +108,7 @@ script:
         target:
           entity_id: media_player.rocket
         data:
-          source_player: media_player.my_phone
+          source_player: "{{ phone_player }}"
           auto_play: true
 
   music_headphones_prompt:
@@ -130,6 +139,12 @@ script:
   music_headphones_fill_queue:
     alias: Start a playlist or recent-track radio for headphones
     mode: single
+    fields:
+      phone_player:
+        required: true
+        selector:
+          entity:
+            domain: media_player
     sequence:
       - repeat:
           for_each: [playlist, track]
@@ -143,7 +158,7 @@ script:
                 library_result: {}
             - action: music_assistant.get_library
               data:
-                config_entry_id: "{{ config_entry_id('media_player.my_phone') }}"
+                config_entry_id: "{{ config_entry_id(phone_player) }}"
                 media_type: "{{ repeat.item }}"
                 order_by: last_played_desc
                 limit: 1
@@ -159,15 +174,15 @@ script:
                 # Keep music the user selected while the library was loading.
                 - action: music_assistant.get_queue
                   target:
-                    entity_id: media_player.my_phone
+                    entity_id: "{{ phone_player }}"
                   response_variable: current_queue
-                - if: "{{ current_queue['media_player.my_phone']['items'] > 0 }}"
+                - if: "{{ current_queue.get(phone_player, {}).get('items', 0) > 0 }}"
                   then:
                     - stop: Phone queue already populated
                 - *headphones_connected
                 - action: music_assistant.play_media
                   target:
-                    entity_id: media_player.my_phone
+                    entity_id: "{{ phone_player }}"
                   data:
                     media_id: "{{ fallback_uri }}"
                     media_type: "{{ repeat.item }}"
@@ -176,9 +191,9 @@ script:
                   continue_on_error: true
                 - action: music_assistant.get_queue
                   target:
-                    entity_id: media_player.my_phone
+                    entity_id: "{{ phone_player }}"
                   response_variable: current_queue
-                - if: "{{ current_queue['media_player.my_phone']['items'] > 0 }}"
+                - if: "{{ current_queue.get(phone_player, {}).get('items', 0) > 0 }}"
                   then:
                     - stop: Headphone music started
 
@@ -202,7 +217,10 @@ script:
             intent_uri: musicassistant://app/players?player=My%20Phone
             ttl: 0
             priority: high
-      - wait_template: "{{ has_value('media_player.my_phone') }}"
+      - wait_template: >-
+          {{ states.media_player
+             | selectattr('entity_id', 'match', '^media_player[.]my_phone(?:_[0-9]+)?$')
+             | rejectattr('state', 'in', ['unavailable', 'unknown']) | list | count > 0 }}
         timeout: "00:00:30"
         continue_on_timeout: true
       # The headphones may disconnect while Android starts the player.
@@ -211,6 +229,7 @@ script:
           {{ 'WH-1000XM6' in (state_attr('sensor.cph2709_bluetooth_connection',
              'connected_paired_devices') or []) | join(' ') }}
       - variables:
+          phone_player: *online_phone
           problem: ""
           # Resume the phone when away or during the weekday morning window.
           operation: >-
@@ -218,7 +237,7 @@ script:
                (is_state('input_boolean.at_home', 'off') or
                 (now().weekday() < 5 and 6 <= now().hour < 10)) else operation }}
       - choose:
-          - conditions: "{{ not has_value('media_player.my_phone') }}"
+          - conditions: "{{ not phone_player or not has_value(phone_player) }}"
             sequence:
               - variables:
                   problem: Open Music Assistant to reconnect the phone, then try again.
@@ -228,21 +247,23 @@ script:
                 sequence:
                   - action: music_assistant.get_queue
                     target:
-                      entity_id: media_player.my_phone
+                      entity_id: "{{ phone_player }}"
                     response_variable: phone_queue
-                  - if: "{{ phone_queue['media_player.my_phone']['items'] > 0 }}"
+                  - if: "{{ phone_queue.get(phone_player, {}).get('items', 0) > 0 }}"
                     then:
                       - *headphones_connected
                       - action: media_player.media_play
                         target:
-                          entity_id: media_player.my_phone
+                          entity_id: "{{ phone_player }}"
                     else:
                       - action: script.music_headphones_fill_queue
+                        data:
+                          phone_player: "{{ phone_player }}"
                       - action: music_assistant.get_queue
                         target:
-                          entity_id: media_player.my_phone
+                          entity_id: "{{ phone_player }}"
                         response_variable: phone_queue
-                      - if: "{{ phone_queue['media_player.my_phone']['items'] == 0 }}"
+                      - if: "{{ phone_queue.get(phone_player, {}).get('items', 0) == 0 }}"
                         then:
                           - variables:
                               problem: Your phone queue is empty, and no playlist or recent track could be started. Open Music Assistant to choose music.
@@ -275,9 +296,11 @@ script:
                         {{ (candidates.playing + candidates.other) | first | default('') }}
                   - if: "{{ source != '' }}"
                     then:
+                      - condition: template
+                        value_template: "{{ has_value(phone_player) }}"
                       - action: music_assistant.transfer_queue
                         target:
-                          entity_id: media_player.my_phone
+                          entity_id: "{{ phone_player }}"
                         data:
                           source_player: "{{ source }}"
                           auto_play: true

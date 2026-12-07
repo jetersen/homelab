@@ -88,7 +88,7 @@ class HeadphoneTests(unittest.IsolatedAsyncioTestCase):
             return {"items": self.library_items[media_type]}
 
         async def fill_queue(call):
-            await self.fill_script.async_run(context=call.context)
+            await self.fill_script.async_run(call.data, context=call.context)
 
         async def record(call):
             self.timeline.append((call.domain, call.service))
@@ -127,7 +127,7 @@ class HeadphoneTests(unittest.IsolatedAsyncioTestCase):
                 if call.domain == "music_assistant" and call.service == "play_media":
                     if call.data["media_id"] in self.media_failures:
                         raise HomeAssistantError("Fixture media unavailable")
-                    self.queues[PHONE] = 5
+                    self.queues[call.data["entity_id"][0]] = 5
                 if call.domain == "media_player" and call.service == "volume_set":
                     if self.acknowledge_volume:
                         state = self.hass.states.get(ROCKET)
@@ -200,6 +200,28 @@ class HeadphoneTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.calls[0][:2], ("media_player", "media_play"))
         self.assertEqual(self.calls[0][2]["entity_id"], [PHONE])
         self.assertEqual(self.library_requests, [])
+
+    async def test_resume_uses_online_replacement_phone(self):
+        replacement = f"{PHONE}_2"
+        self.hass.states.async_set(PHONE, "unavailable")
+        self.hass.states.async_set(replacement, "paused")
+        self.queues[replacement] = 3
+
+        await self.run_action("resume")
+
+        self.assertEqual(self.calls[0][:2], ("media_player", "media_play"))
+        self.assertEqual(self.calls[0][2]["entity_id"], [replacement])
+
+    async def test_return_prefers_playing_replacement_phone(self):
+        replacement = f"{PHONE}_2"
+        script = self.prepare_return()
+        self.hass.states.async_set(PHONE, "paused")
+        self.hass.states.async_set(replacement, "playing")
+        self.queues[replacement] = 3
+
+        await script.async_run(context=Context())
+
+        self.assertEqual(self.calls[0][2]["source_player"], replacement)
 
     async def test_empty_phone_queue_without_fallback_explains_problem(self):
         self.queues[PHONE] = 0
