@@ -22,9 +22,9 @@
       },
       "Pulumi": {
         "type": "Direct",
-        "requested": "[3.121.0, )",
-        "resolved": "3.121.0",
-        "contentHash": "nfTw8U8X9xmbXE25z/RE5AIk+IEZdIeIPcInw/ngxplZpEFBq0jXayPXOLvQqDEEQeFhjxfAgrVt/p0uje6VSg==",
+        "requested": "[3.121.1, )",
+        "resolved": "3.121.1",
+        "contentHash": "KUVcMCWDG1elb/C4IzLfgqjAirXcEJA89wdTpywkMMFvsIsVxzHLgZkD8pLQb3YiQv0tW1dWd6sh5uWLVGVbGA==",
         "dependencies": {
           "Ben.Demystifier": "0.4.1",
           "Google.Protobuf": "3.36.1",
