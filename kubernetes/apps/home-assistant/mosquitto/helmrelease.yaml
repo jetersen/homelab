@@ -155,6 +155,9 @@ spec:
             topic write {{ $host }}/state
             topic write {{ $host }}/binary_sensor/availability
             topic write {{ $host }}/deployment/state
+            topic write {{ $host }}/storage/state
+            topic write homeassistant/sensor/{{ $deviceId }}/{{ $host }}_storage_free/config
+            topic write homeassistant/binary_sensor/{{ $deviceId }}/{{ $host }}_storage_low/config
             topic write {{ $host }}/audio/volume/state
             topic write homeassistant/number/{{ $deviceId }}/{{ $host }}_speaker_volume/config
             topic read {{ $host }}/audio/volume/set
