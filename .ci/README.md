@@ -55,8 +55,9 @@ are still current.
 After image publication, [image retention](image-retention.mjs) keeps the newest
 three stable releases of each workload image, `main` and `keep-*` tags, and versions
 under 30 days old. It protects version and digest pins in Kubernetes manifests and
-the Rocket runner configuration and running CI containers, including child manifests
-of retained OCI indexes.
+running CI containers, including child manifests of retained OCI indexes.
+Cleanup also reads the Rocket runner pin from `dotfiles/main` and stops if its
+digest is unavailable.
 Publication refreshes its checkout before planning cleanup. Cleanup still refuses
 stale checkouts and changing inventories. The native Forgejo Flux
 cleanup rule remains separate. Retention runs after publication or a manual rerun
@@ -76,7 +77,7 @@ Code-style workflows use the [CI worker pool](../kubernetes/apps/forgejo/ci/READ
 They run the tools bundled in the published runner image, so changes that only bump
 tool versions skip them; the runner image check builds and validates those. Branches
 are checked through pull requests, and only `main` pushes run checks directly.
-Docker builds and deployment workflows use the persistent runners. See the
+Docker builds run on Kubernetes. See the
 [shared actions](actions/) and workflow path filters for checks and publication
 triggers.
 

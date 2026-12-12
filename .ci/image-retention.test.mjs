@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import {
+  configuredPins,
   forgejoClient,
   imagePins,
   protectManifests,
@@ -73,6 +74,18 @@ test("reads version and digest pins from Kubernetes and CI configuration", () =>
   );
   assert.deepEqual([...result["runner-job"]], ["0.1.0", digest("b"), digest("c")]);
   assert.deepEqual([...result["backup-helper"]], ["1.0.0"]);
+});
+
+test("refuses cleanup when the Rocket runner pin is unavailable or incomplete", async () => {
+  for (const response of [
+    new Response(null, { status: 404 }),
+    new Response('image = "registry.invalid/owner/homelab/runner-job:1.0.0";'),
+  ]) {
+    await assert.rejects(
+      configuredPins("https://registry.invalid", "owner", "homelab", async () => response),
+      /Rocket runner/,
+    );
+  }
 });
 
 test("fails closed on missing pins, invalid dates, duplicate versions or absent main", () => {

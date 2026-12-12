@@ -1,9 +1,9 @@
 # Forgejo CI workers
 
-KEDA starts disposable Docker workers for `linux-docker` jobs. Rocket accepts the
-same label so either pool can claim jobs; `runner-rocket` selects Rocket explicitly.
-For explicit Kubernetes placement, combine `runner-kubernetes` after
-`linux-docker` in `runs-on`. The [ScaledJob](scaledjob.yaml)
+Use `linux-docker` for jobs that run on either pool. Rocket runs the same OCI
+image with rootless Podman. Use `runner-rocket` for Rocket only and
+`[linux-docker, runner-kubernetes]` for jobs that require Docker Buildx.
+The [ScaledJob](scaledjob.yaml)
 and [dotfiles ScaledJob](dotfiles-scaledjob.yaml) define polling, concurrency,
 job lifetime, and rollout behavior;
 [runner.yaml](runner.yaml) and [dotfiles-runner.yaml](dotfiles-runner.yaml) define
@@ -66,23 +66,9 @@ job-image updates need no backend restart; the daemon pulls the new pinned image
 and retains reusable layers. Clearing Docker storage requires stopping the pool
 and explicit approval. A cache miss or cleanup can still require a cold pull.
 
-Both backends retain Docker image layers and permit the `dotfiles-nix-cache`
-named volume for serialized Nix jobs. That volume holds the Nix store, its
-database, and fetched inputs. The Debian job image includes Nix outside
-the store, so it can mount either a fresh or retained store directly. Job
-credentials must stay outside this shared volume. Serialize jobs that mount it.
-The runner's [Compose configuration](../../../../infrastructure/forgejo/runner/compose.yaml)
-also mounts the NAS Nix binary cache at `/var/cache/nix-nas` inside the nested
-Docker daemon. Jobs may bind that path to refill their working store and retain
-build inputs and outputs. Pulumi manages its quota-limited dataset and NFS export
-in [Storage.cs](../../../../infrastructure/truenas/Storage.cs). The cache is
-disposable; stop Nix jobs before clearing it. Attic independently retains signed
-workstation closures for deployment.
-
-Rocket's nested containers use Tailscale's DNS resolver for MagicDNS, with LAN
-resolvers for other names. Use fully qualified Tailscale names in repository
-variables because job DNS searches are disabled. The NFS cache uses LAN DNS
-names to keep cache transfers on the local network.
+Keep `dotfiles-nix-cache` mounted at `/nix` on Kubernetes. The fallback
+image must provide a bootstrap Nix binary outside the mounted store. Keep
+credentials in disposable job storage. Rocket uses the host Nix daemon.
 
 The KEDA release is reconciled before this pool. To stop new workers while
 allowing active jobs to finish, set `autoscaling.keda.sh/paused: "true"` on the

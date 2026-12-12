@@ -222,18 +222,30 @@ export function forgejoClient(base, owner, token, fetcher = fetch) {
   };
 }
 
-async function configuredPins(registry, repository) {
-  const files = execFileSync(
-    "git",
-    ["ls-files", "-z", "kubernetes", "infrastructure/forgejo/runner"],
-    {
-      encoding: "utf8",
-    },
-  )
+export async function configuredPins(base, owner, repo, request = fetch) {
+  const registry = new URL(base).host;
+  const repository = `${owner}/${repo}`;
+  const response = await request(
+    new URL(`/${owner}/dotfiles/raw/branch/main/nixos/hosts/rocket/runner.nix`, base),
+    { signal: AbortSignal.timeout(15000) },
+  );
+  if (!response.ok) {
+    throw new Error(`Cannot read Rocket runner pin (HTTP ${response.status})`);
+  }
+  const rocket = imagePins(await response.text(), registry, repository)["runner-job"];
+  if (![...rocket].some((value) => digestPattern.test(value))) {
+    throw new Error("Missing Rocket runner image digest");
+  }
+  const files = execFileSync("git", ["ls-files", "-z", "kubernetes"], {
+    encoding: "utf8",
+  })
     .split("\0")
     .filter((file) => /\.ya?ml$/.test(file) && !file.includes(".sops."));
   const text = (await Promise.all(files.map((file) => readFile(file, "utf8")))).join("\n");
   const pins = imagePins(text, registry, repository);
+  for (const value of rocket) {
+    pins["runner-job"].add(value);
+  }
   if (process.env.GITHUB_ACTIONS === "true" || process.env.FORGEJO_ACTIONS === "true") {
     const containers = execFileSync("docker", ["ps", "-q"], { encoding: "utf8" })
       .trim()
@@ -324,7 +336,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!/^[\w-]+$/.test(owner) || !/^[\w.-]+$/.test(repository)) {
     throw new Error("Invalid Forgejo owner or repository");
   }
-  const pins = await configuredPins(new URL(base).host, `${owner}/${repository}`);
+  const pins = await configuredPins(base, owner, repository);
   const client = forgejoClient(base, owner, process.env.FORGEJO_TOKEN);
   console.log(
     JSON.stringify(await run({ client, repository, pins, apply, checkHead: currentHead }), null, 2),
