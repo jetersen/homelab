@@ -13,6 +13,7 @@ RUN CGO_ENABLED=0 go build -tags timetzdata -trimpath -ldflags='-s -w -X main.Ve
 FROM ghcr.io/mogenius/renovate-operator:6.5.1@sha256:892eec306b8ad0040046328ac7ed47fdcd28946e6e26fc9911f2d6d6c6055c70
 ARG REVISION
 ARG VERSION
-LABEL org.opencontainers.image.revision=$REVISION \
+LABEL org.opencontainers.image.source="https://forgejo.jetersen.dev/jetersen/homelab" \
+      org.opencontainers.image.revision=$REVISION \
       org.opencontainers.image.version=$VERSION
 COPY --from=build /operator /app/renovate-operator

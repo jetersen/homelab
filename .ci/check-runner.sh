@@ -6,6 +6,7 @@ node --version
 git --version
 docker --version
 docker buildx version
+skopeo --version
 kubectl version --client
 curl --version
 jq --version

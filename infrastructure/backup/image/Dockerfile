@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     go -C /src build -ldflags='-s -w' -o /backup-helper .
 
 FROM gcr.io/distroless/static-debian13:nonroot@sha256:516757106de35205efb70b91ba03f6f1298424a0678c603255cf2852a7000087
-ARG SOURCE_URL=https://github.com/jetersen/homelab
+ARG SOURCE_URL=https://forgejo.jetersen.dev/jetersen/homelab
 ARG REVISION
 ARG VERSION
 LABEL org.opencontainers.image.title="Application backup helpers" \

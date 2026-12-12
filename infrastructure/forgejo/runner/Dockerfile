@@ -17,7 +17,7 @@ FROM registry.k8s.io/kubectl:v1.37.1@sha256:b7cab618e281b1ee7484e7b706a96e2135fb
 FROM docker.io/library/node:24.22.0-trixie-slim@sha256:a6155384446670e9719bdc4fd0ebe4d4b29fb32a8d6aa523da3547a6cfbcf22c
 
 RUN apt-get update \
-    && apt-get install --no-install-recommends -y bash ca-certificates curl git jq openssh-client tar gzip python3 python3-venv libicu76 gcc libc6-dev libssl3t64 libstdc++6 zlib1g nix-bin \
+    && apt-get install --no-install-recommends -y skopeo bash ca-certificates curl git jq openssh-client tar gzip python3 python3-venv libicu76 gcc libc6-dev libssl3t64 libstdc++6 zlib1g nix-bin \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /etc/nix \
     && groupadd --system nixbld \
@@ -52,7 +52,8 @@ RUN cd /opt/homelab-tools \
 ARG REVISION
 ARG VERSION
 ARG SOURCE_URL=https://forgejo.jetersen.dev/jetersen/homelab
-LABEL org.opencontainers.image.source=$SOURCE_URL \
+LABEL org.opencontainers.image.title="Homelab Forgejo runner" \
+      org.opencontainers.image.source=$SOURCE_URL \
       org.opencontainers.image.revision=$REVISION \
       org.opencontainers.image.version=$VERSION \
       org.opencontainers.image.description="Tools for homelab Forgejo Actions jobs"

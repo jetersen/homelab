@@ -44,11 +44,16 @@ jobs:
           script: |
             if (!process.env.AUDIENCE) throw new Error('Configure the Authorized Integration audience');
             core.setOutput('token', await core.getIDToken(process.env.AUDIENCE));
-      - uses: https://github.com/docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: forgejo.jetersen.dev
-          username: ${{ forgejo.repository_owner }}
-          password: ${{ steps.auth.outputs.token }}
+      - name: Configure registry credentials for Flux
+        shell: bash
+        env:
+          REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          mkdir -p "$RUNNER_TEMP/registry"
+          jq -n '{auths: {"forgejo.jetersen.dev": {auth: ((env.GITHUB_REPOSITORY_OWNER + ":" + env.REGISTRY_TOKEN) | @base64)}}}' > "$RUNNER_TEMP/registry/config.json"
+          echo "DOCKER_CONFIG=$RUNNER_TEMP/registry" >> "$GITHUB_ENV"
       - uses: ./.ci/actions/publish-oci
         with:
           registry: forgejo.jetersen.dev

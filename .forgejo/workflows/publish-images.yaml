@@ -29,12 +29,6 @@ on:
       - .ci/image-retention.test.mjs
       - .forgejo/workflows/publish-images.yaml
   workflow_dispatch:
-    inputs:
-      runner:
-        description: Runner label
-        type: choice
-        default: linux-docker
-        options: [linux-docker, runner-rocket]
 enable-openid-connect: true
 concurrency:
   group: publish-images
@@ -42,7 +36,7 @@ concurrency:
 jobs:
   publish:
     if: forgejo.ref == 'refs/heads/main'
-    runs-on: ${{ inputs.runner || 'linux-docker' }}
+    runs-on: [linux-docker, runner-kubernetes]
     timeout-minutes: 35
     steps:
       - name: Authenticate release tags
@@ -61,6 +55,12 @@ jobs:
       - uses: ./.ci/actions/setup-tool
         with:
           tool: git-cliff
+      - name: Install OCI image transport on older runners
+        run: |
+          if ! command -v skopeo >/dev/null; then
+            apt-get update
+            apt-get install -y --no-install-recommends skopeo
+          fi
       - name: Test image publication
         run: node --test .ci/image-publishing.test.mjs .ci/image-retention.test.mjs
       - name: Allocate changed image releases

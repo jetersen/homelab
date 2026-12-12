@@ -35,5 +35,6 @@ RUN mkdir -p /tmp/nix-check \
 ENV RENOVATE_CONFIG_FILE=/opt/renovate/config.cjs
 ARG REVISION
 ARG VERSION
-LABEL org.opencontainers.image.revision=$REVISION \
+LABEL org.opencontainers.image.source="https://forgejo.jetersen.dev/jetersen/homelab" \
+      org.opencontainers.image.revision=$REVISION \
       org.opencontainers.image.version=$VERSION

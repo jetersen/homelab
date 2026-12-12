@@ -61,7 +61,10 @@ elif grep -Eqi 'manifest unknown|MANIFEST_UNKNOWN|: not found|no such manifest' 
       --security-opt no-new-privileges "$release" \
       bash -s < .ci/check-runner.sh
   fi
-  docker push "$release"
+  docker image save --output "$directory/image.tar" "$release"
+  skopeo copy --format oci "docker-archive:$directory/image.tar" "docker://$release"
+  docker buildx imagetools inspect "$release" --raw |
+    jq -e '.mediaType == "application/vnd.oci.image.manifest.v1+json"' > /dev/null
 else
   cat "$directory/error" >&2
   exit 1

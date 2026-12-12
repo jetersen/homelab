@@ -217,7 +217,8 @@ if (args[0] === 'run' && args.some(a => a.includes('node --test')) && mode === '
 if (args[0] === 'build') fs.writeFileSync(built, 'yes');
 if (args.slice(0,2).join(' ') === 'image inspect') console.log(JSON.stringify({Config:{Labels:labels}}));
 if (args.slice(0,3).join(' ') === 'buildx imagetools inspect') {
-  if (args.includes('{{json .Image}}')) {
+  if (args.includes('--raw')) console.log(JSON.stringify({mediaType:mode === 'missing-format' ? 'wrong' : 'application/vnd.oci.image.manifest.v1+json'}));
+  else if (args.includes('{{json .Image}}')) {
     if (mode.startsWith('missing') && !fs.existsSync(built)) { console.error('manifest unknown'); process.exit(1); }
     if (mode === 'auth') { console.error('unauthorized: authentication required'); process.exit(1); }
     if (mode === 'network') { console.error('host not found in DNS'); process.exit(1); }
@@ -230,6 +231,7 @@ if (args.slice(0,3).join(' ') === 'buildx imagetools create') {
 `,
     { mode: 0o755 },
   );
+  copyFileSync(join(bin, "docker"), join(bin, "skopeo"));
   const publish = () =>
     f.run(
       "bash",
@@ -267,8 +269,8 @@ test("missing release builds, smoke tests, and pushes only the SemVer tag", (t) 
   assert.equal(calls.filter((a) => a[0] === "build").length, 1);
   assert.equal(calls.filter((a) => a[0] === "run").length, 1);
   assert.deepEqual(
-    calls.filter((a) => a[0] === "push"),
-    [["push", "registry.invalid/owner/repo/runner-job:0.1.0"]],
+    calls.filter((a) => a[0] === "copy").map((a) => [...a.slice(0, 3), a.at(-1)]),
+    [["copy", "--format", "oci", "docker://registry.invalid/owner/repo/runner-job:0.1.0"]],
   );
 });
 test("worker publication checks real Renovate policy matching before pushing", (t) => {
@@ -280,7 +282,7 @@ test("worker publication checks real Renovate policy matching before pushing", (
   );
   assert.ok(integration >= 0);
   assert.ok(calls[integration].includes("RENOVATE_SOURCE_PATH=/usr/local/renovate"));
-  assert.ok(integration < calls.findIndex((args) => args[0] === "push"));
+  assert.ok(integration < calls.findIndex((args) => args[0] === "copy"));
 });
 test("a policy integration failure prevents publishing the worker", (t) => {
   const f = publisher(t, "missing-integration-failure", "renovate-worker");
@@ -288,7 +290,7 @@ test("a policy integration failure prevents publishing the worker", (t) => {
   assert.ok(
     f.calls().some((args) => args[0] === "run" && args.some((a) => a.includes("node --test"))),
   );
-  assert.ok(f.calls().every((args) => args[0] !== "push"));
+  assert.ok(f.calls().every((args) => args[0] !== "copy"));
 });
 test("new images with incorrect release labels stop before smoke tests or registry writes", (t) => {
   const f = publisher(t, "missing-wrong-labels");
@@ -296,7 +298,7 @@ test("new images with incorrect release labels stop before smoke tests or regist
   assert.notEqual(result.status, 0);
   assert.match(result.stderr, /revision or version label does not match/);
   assert.equal(f.calls().filter((args) => args[0] === "build").length, 1);
-  assert.ok(f.calls().every((args) => !["run", "push"].includes(args[0])));
+  assert.ok(f.calls().every((args) => !["run", "copy"].includes(args[0])));
   assert.ok(f.calls().every((args) => args.slice(0, 3).join(" ") !== "buildx imagetools create"));
 });
 test("older workflow cannot rewind main when newer component inputs exist", (t) => {
@@ -327,7 +329,7 @@ test("moving main copies the release digest without rebuilding or wrapping it in
       ],
     ],
   );
-  assert.ok(!f.calls().some((a) => ["build", "push"].includes(a[0])));
+  assert.ok(!f.calls().some((a) => ["build", "copy"].includes(a[0])));
 });
 
 test("Renovate gate changes release the worker independently of the operator", (t) => {
@@ -363,4 +365,11 @@ test("publication bootstraps new components without releasing unrelated rewritte
     f.run("bash", [".ci/image-select.sh"], { BEFORE: current, EVENT_NAME: "push" }).stdout,
     "",
   );
+});
+
+test("the moving tag never advances on an unexpected release format", (t) => {
+  const f = publisher(t, "missing-format");
+  assert.notEqual(f.publish().status, 0);
+  assert.ok(f.calls().some((args) => args.includes("--raw")));
+  assert.ok(f.calls().every((args) => args[2] !== "create"));
 });
