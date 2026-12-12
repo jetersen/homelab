@@ -143,6 +143,6 @@ spec:
         address: https://forgejo.jetersen.dev
         owner: jetersen
         repo: dotfiles
-        labels: linux-docker,runner-kubernetes
+        labels: dotfiles-nix,linux-docker,runner-kubernetes
       authenticationRef:
         name: forgejo-ci-dotfiles

@@ -9,20 +9,17 @@ job lifetime, and rollout behavior;
 [runner.yaml](runner.yaml) and [dotfiles-runner.yaml](dotfiles-runner.yaml) define
 the executors.
 
-Use `linux-docker` for Nix builds that must remain available when either pool is
-offline. Serialize them with a shared workflow concurrency group, and bound
-compilation parallelism inside Nix separately from runner capacity. Both Rocket
-and the dotfiles worker configuration use privileged job containers for Nix's
-sandbox namespace and `/proc` requirements. Runner 13 ignores job-level
-capability flags and loses the empty path-mask lists from `systempaths=unconfined`
-while merging Docker options. Keep these executors restricted to trusted workflows.
+Use `dotfiles-nix` for dotfiles builds. The dedicated Rocket runner executes
+jobs inside a NixOS container. The Kubernetes fallback uses a privileged Docker
+job for the Nix sandbox. Keep the workflow serialized because fallback jobs
+share a writable Nix store. Restrict both executors to trusted workflows.
 
 Dotfiles workers wait five seconds before claiming a job so the persistent Rocket
 runner gets the first opportunity. This is a preference, not strict runner
 priority; Kubernetes can claim an unclaimed job after the delay. Kubernetes-only
 dotfiles checks also incur the delay.
 
-The KEDA Forgejo query lists `linux-docker,runner-kubernetes`. Forgejo returns a
+Keep each KEDA label query in sync with its runner configuration. Forgejo returns a
 waiting job when every label requested by the job is present in the query, so this
 matches both ordinary `linux-docker` jobs and jobs requiring the Kubernetes label.
 
