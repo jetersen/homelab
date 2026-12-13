@@ -21,7 +21,7 @@ runs:
       if: inputs.tool == 'flux' && steps.bundled.outputs.installed != 'true'
       with:
         version: ${{ steps.bundled.outputs.version }}
-    - uses: https://github.com/taiki-e/install-action@9f78f439ff4ba5688fff80825994fe9316579347 # v2.90.17
+    - uses: https://github.com/taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2.90.18
       if: inputs.tool == 'git-cliff' && steps.bundled.outputs.installed != 'true'
       with:
         tool: git-cliff@${{ steps.bundled.outputs.version }}
