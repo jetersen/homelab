@@ -40,6 +40,19 @@
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Compare the deployed Music Assistant fork with upstream stable releases",
+      "managerFilePatterns": [
+        "/^kubernetes/apps/music-assistant/app/deployment\\.yaml$/"
+      ],
+      "matchStrings": [
+        "forgejo\\.jetersen\\.dev/jetersen/music-assistant:(?<currentValue>\\d+\\.\\d+\\.\\d+)-private\\."
+      ],
+      "depNameTemplate": "music-assistant/server",
+      "datasourceTemplate": "github-releases",
+      "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
@@ -111,6 +124,21 @@
       ],
       "ignoreUnstable": false,
       "versioning": "semver"
+    },
+    {
+      "description": "Rebase and publish the private fork before updating the deployment",
+      "matchPackageNames": [
+        "music-assistant/server"
+      ],
+      "matchDatasources": [
+        "github-releases"
+      ],
+      "ignoreUnstable": true,
+      "dependencyDashboardApproval": true,
+      "automerge": false,
+      "prBodyNotes": [
+        "Build and verify the private fork first. Replace the full private image tag and digest together."
+      ]
     }
   ],
   "customDatasources": {
