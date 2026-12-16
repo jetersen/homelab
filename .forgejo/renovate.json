@@ -44,11 +44,6 @@
   ],
   "packageRules": [
     {
-      "description": "Review Docker backlog before merging upgrades",
-      "matchDatasources": ["docker"],
-      "automerge": false
-    },
-    {
       "description": "Review patched Renovate runtimes together with their pinned released source",
       "matchFileNames": [
         "infrastructure/renovate/**",
