@@ -523,7 +523,7 @@ test("Flux grouping covers charts and distribution while minor distribution upda
   assert.ok(
     autoMerge.packageRules.some(
       (rule) =>
-        rule.matchPackageNames.includes("controlplaneio-fluxcd/distribution") &&
+        rule.matchPackageNames?.includes("controlplaneio-fluxcd/distribution") &&
         rule.separateMinorPatch === true,
     ),
   );

@@ -6,6 +6,11 @@
   minimumReleaseAge: "3 days",
   packageRules: [
     {
+      description: "Apply the release age delay to Docker images when the registry provides timestamps",
+      matchDatasources: ["docker"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+    },
+    {
       description: "Prefer the newest eligible release instead of competing version PRs",
       matchPackageNames: ["*"],
       separateMajorMinor: false,
