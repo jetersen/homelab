@@ -38,7 +38,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: docker
-          image: docker.io/library/docker:29.9.1-dind@sha256:3e5756e2b6dad6a5f1f5deacf0a19f9eaa2581b76ae092b2d4a118162e1d4d4e
+          image: docker.io/library/docker:29.10.2-dind@sha256:13e787938caa6db4659ffe840640dddf1c406e2cff139d315df75c3407345ca5
           command:
             - /bin/sh
             - /config/docker-entrypoint.sh

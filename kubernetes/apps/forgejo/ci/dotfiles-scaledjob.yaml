@@ -11,6 +11,7 @@ spec:
 apiVersion: keda.sh/v1alpha1
 kind: ScaledJob
 metadata:
+  annotations: {autoscaling.keda.sh/paused: "true"}
   name: forgejo-ci-dotfiles
 spec:
   pollingInterval: 10
