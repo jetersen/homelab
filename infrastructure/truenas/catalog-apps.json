@@ -1,10 +1,10 @@
 {
   "syncthing": {
     "train": "stable",
-    "version": "1.3.19"
+    "version": "1.3.26"
   },
   "tailscale": {
     "train": "community",
-    "version": "1.4.21"
+    "version": "1.4.35"
   }
 }
