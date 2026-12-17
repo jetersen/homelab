@@ -5,5 +5,5 @@ metadata:
   name: kopiur
 spec:
   ref:
-    tag: 0.10.16
+    tag: 0.11.6
   url: oci://ghcr.io/home-operations/charts/kopiur
