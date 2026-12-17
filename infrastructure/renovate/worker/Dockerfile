@@ -1,6 +1,6 @@
 FROM ghcr.io/renovatebot/renovate:45.39.1@sha256:5e7453bef0817962fcd2043a2f7a898bd21c182974b1f079708df7b01ad69141
 USER root
-RUN apt-get update && apt-get install --no-install-recommends -y nix-bin patch \
+RUN apt-get update && apt-get install --no-install-recommends -y nix-bin patch python3 \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /nix/store /nix/var/nix /etc/nix /cache \
     && printf 'build-users-group =\nsandbox = false\n' > /etc/nix/nix.conf \
