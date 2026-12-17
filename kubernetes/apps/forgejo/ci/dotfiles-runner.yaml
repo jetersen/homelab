@@ -5,9 +5,9 @@ runner:
   timeout: 90m
   shutdown_timeout: 1m
   labels:
-    - dotfiles-nix:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.8.0@sha256:a6a8fdf9a7b4914434835fbd3763da496f27797c160123d7386af8cfb711aff9
-    - linux-docker:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.8.0@sha256:a6a8fdf9a7b4914434835fbd3763da496f27797c160123d7386af8cfb711aff9
-    - runner-kubernetes:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.8.0@sha256:a6a8fdf9a7b4914434835fbd3763da496f27797c160123d7386af8cfb711aff9
+    - dotfiles-nix:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.19.3@sha256:6785372abe1f2537479862eae1149f0ead093832786c11e17d6f1a49e730fc8d
+    - linux-docker:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.19.3@sha256:6785372abe1f2537479862eae1149f0ead093832786c11e17d6f1a49e730fc8d
+    - runner-kubernetes:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.19.3@sha256:6785372abe1f2537479862eae1149f0ead093832786c11e17d6f1a49e730fc8d
   envs:
     DOCKER_HOST: tcp://docker:2375
 cache:
