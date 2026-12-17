@@ -6,5 +6,5 @@ metadata:
   name: grafana
 spec:
   ref:
-    tag: 14.0.1
+    tag: 15.2.0
   url: oci://ghcr.io/grafana-community/helm-charts/grafana
