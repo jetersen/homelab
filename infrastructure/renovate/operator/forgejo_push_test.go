@@ -33,7 +33,8 @@ func TestForgejoDefaultBranchPush(t *testing.T) {
 			if err := json.Unmarshal(body, &payload); err != nil {
 				t.Fatal(err)
 			}
-			valid, reason := isValidForgejoEvent("push", &payload)
+			reason := forgejoEvent("push", &payload).ignoredReason()
+			valid := reason == ""
 			if valid != tc.valid {
 				t.Fatalf("valid = %v, want %v: %s", valid, tc.valid, reason)
 			}

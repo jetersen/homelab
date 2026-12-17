@@ -48,12 +48,11 @@ It includes Nix; Renovate's Containerbase installs other required tools in
 the repository checkout used by post-upgrade commands. Keep the explicit command
 allowlist narrow.
 
-The [operator patch](operator/pending-events.patch) adds default-branch push
-subscriptions and filtering, and uses priority to retain one follow-up request
-received during a running job. Release 6.5.1 otherwise ignores pushes and drops
-notifications received while running. The image build tests push filtering, hook
-synchronization, and follow-up requests after success or failure. Remove the patch
-only after verifying equivalent upstream behavior. Image releases use the shared publication helpers through `publish-images.yaml`.
+Operator 7 handles webhook subscriptions and queues follow-up requests during
+a running job. Enable default-branch pushes in the chart alongside pull request
+and issue events. The [operator patch](operator/pending-events.patch) rejects
+explicitly deleted refs and pushes with missing commit IDs. Image builds test
+hook synchronization, filtering and pending events after success or failure.
 
 Before switching worker ownership, suspend the RenovateJob and wait for running
 jobs to finish. For rollback, leave it suspended and restore the previous Actions
