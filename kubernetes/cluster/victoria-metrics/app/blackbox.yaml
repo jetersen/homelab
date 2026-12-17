@@ -79,7 +79,7 @@ spec:
           type: RuntimeDefault
       containers:
       - name: blackbox-exporter
-        image: quay.io/prometheus/blackbox-exporter:v0.29.0@sha256:9613f2884689b6fad9f1939f6a3b0388c93a022cfaededb19545b329b5c83dea
+        image: quay.io/prometheus/blackbox-exporter:v0.30.0@sha256:d3ba6493692667093eba46635d7ab4ea31bc462825572990faac0bb824bdbd95
         args:
         - --config.file=/etc/blackbox/blackbox.yaml
         ports:
