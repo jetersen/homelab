@@ -50,7 +50,7 @@ spec:
             type: RuntimeDefault
         initContainers:
           - name: runner-binary
-            image: data.forgejo.org/forgejo/runner:13@sha256:ca3d5eea46004789a175d1369eec6829d3ea9bfbe2011a06625b4bdaa55f7552
+            image: data.forgejo.org/forgejo/runner:13@sha256:99467ac759767c1e47088d766dc452d70a64cd737b077e9a374cf97927c2f015
             command: [/bin/sh, -ec]
             args: [cp /bin/forgejo-runner /runner/forgejo-runner]
             securityContext:
