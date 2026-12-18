@@ -24,6 +24,10 @@ script:
              | rejectattr('state', 'in', ['unavailable', 'unknown']) | list %}
             {{ ((phones | selectattr('state', 'eq', 'playing') | list) + phones)
                | map(attribute='entity_id') | first | default('') }}
+          launch_deadline: 0
+      - condition: state
+        entity_id: binary_sensor.music_headphones_playback
+        state: "on"
       - &music_return_allowed
         condition: and
         conditions:
@@ -33,17 +37,15 @@ script:
           - condition: state
             entity_id: binary_sensor.rocket_sensor_power
             state: "on"
-          - condition: state
-            entity_id: binary_sensor.music_headphones_playback
-            state: "on"
           - condition: template
             value_template: >-
-              {{ has_value('sensor.cph2709_bluetooth_connection') and
+              {{ (is_state('binary_sensor.music_headphones_playback', 'on') or
+                  as_timestamp(now()) < launch_deadline | float(0)) and
+                 has_value('sensor.cph2709_bluetooth_connection') and
                  state_attr('sensor.cph2709_bluetooth_connection', 'connected_paired_devices') is not none and
                  'WH-1000XM6' not in (state_attr('sensor.cph2709_bluetooth_connection',
                  'connected_paired_devices') or []) | join(' ') and
-                 states(phone_player) in ['playing', 'paused', 'idle'] and
-                 states('media_player.rocket') in ['idle', 'paused', 'playing'] }}
+                 states(phone_player) in ['playing', 'paused', 'idle'] }}
       - action: music_assistant.get_queue
         target:
           entity_id: "{{ phone_player }}"
@@ -51,6 +53,31 @@ script:
       - condition: template
         value_template: "{{ phone_queue.get(phone_player, {}).get('items', 0) > 0 }}"
       - *music_return_allowed
+      - if: "{{ not has_value('media_player.rocket') }}"
+        then:
+          - variables:
+              launch_deadline: "{{ as_timestamp(now()) + 35 }}"
+          - action: mqtt.publish
+            data:
+              topic: rocket/audio/music/launch
+              payload: >-
+                {{ dict(request_id='launch-' ~ ((as_timestamp(now()) * 1000000) | int),
+                        expires_at=as_timestamp(now()) + 5) | to_json }}
+              qos: 1
+              retain: false
+          - wait_template: >-
+              {{ (states('media_player.rocket') in ['idle', 'paused', 'playing'] and
+                   is_number(state_attr('media_player.rocket', 'volume_level'))) or
+                 not is_state('input_boolean.at_home', 'on') or
+                 not is_state('binary_sensor.rocket_sensor_power', 'on') or
+                 'WH-1000XM6' in (state_attr('sensor.cph2709_bluetooth_connection',
+                 'connected_paired_devices') or []) | join(' ') }}
+            timeout: "00:00:20"
+            continue_on_timeout: false
+          - *music_return_allowed
+      - &rocket_ready
+        condition: template
+        value_template: "{{ states('media_player.rocket') in ['idle', 'paused', 'playing'] }}"
       - variables:
           rocket_volume: "{{ state_attr('media_player.rocket', 'volume_level') }}"
       - condition: template
@@ -99,6 +126,7 @@ script:
         timeout: "00:00:03"
         continue_on_timeout: false
       - *music_return_allowed
+      - *rocket_ready
       - *speaker_volume_confirmed
       - condition: template
         value_template: >-

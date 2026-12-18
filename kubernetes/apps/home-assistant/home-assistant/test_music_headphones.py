@@ -97,6 +97,14 @@ class HeadphoneTests(unittest.IsolatedAsyncioTestCase):
                 payload_text = str(call.data["payload"])
                 payload = json.loads(payload_text)
                 self.speaker_commands.append({**call.data, "payload": payload_text})
+                if call.data["topic"] == "rocket/audio/music/launch":
+                    self.hass.states.async_set(ROCKET, "idle")
+                    self.hass.loop.call_later(
+                        0.02, self.hass.states.async_set,
+                        ROCKET, "idle", {"volume_level": 0.3, "is_volume_muted": False},
+                    )
+                    self.hass.states.async_set("binary_sensor.music_headphones_playback", "off")
+                    return
                 if self.speaker_delay:
                     await asyncio.sleep(self.speaker_delay)
                 if self.speaker_acknowledges:
@@ -597,7 +605,6 @@ class HeadphoneTests(unittest.IsolatedAsyncioTestCase):
             ("binary_sensor.rocket_sensor_power", "unavailable"),
             ("binary_sensor.music_headphones_playback", "off"),
             (PHONE, "unavailable"),
-            (ROCKET, "unavailable"),
             (ROCKET, "off"),
             (BLUETOOTH, "unavailable"),
             (BLUETOOTH, "unknown"),
@@ -608,6 +615,24 @@ class HeadphoneTests(unittest.IsolatedAsyncioTestCase):
                 self.hass.states.async_set(entity, state)
                 await script.async_run(context=Context())
                 self.assertEqual(self.calls, [])
+
+    async def test_return_launches_unavailable_rocket_before_speaker_cap(self):
+        script = self.prepare_return()
+        self.hass.states.async_set(ROCKET, "unavailable")
+        await script.async_run(context=Context())
+        self.assertEqual(
+            [command["topic"] for command in self.speaker_commands],
+            ["rocket/audio/music/launch", "rocket/audio/music/set"],
+        )
+        self.assertEqual(self.calls[-1][:2], ("music_assistant", "transfer_queue"))
+
+    async def test_return_does_not_launch_rocket_for_an_empty_phone_queue(self):
+        script = self.prepare_return()
+        self.hass.states.async_set(ROCKET, "unavailable")
+        self.queues[PHONE] = 0
+        await script.async_run(context=Context())
+        self.assertEqual(self.speaker_commands, [])
+        self.assertEqual(self.calls, [])
 
     async def test_return_requires_confirmed_headphone_disconnection(self):
         for attributes in [{}, {"connected_paired_devices": ["WH-1000XM6"]}]:

@@ -164,6 +164,10 @@ spec:
             topic read {{ $host }}/audio/volume/limit
             topic read {{ $host }}/audio/volume/get
             topic read {{ $host }}/audio/music/set
+            {{ if eq $host "rocket" }}
+            topic read {{ $host }}/audio/music/launch
+            topic write {{ $host }}/audio/music/launch/state
+            {{ end }}
             topic write homeassistant/binary_sensor/{{ $deviceId }}/{{ $host }}_sensor_power/config
             topic write homeassistant/sensor/{{ $deviceId }}/{{ $host }}_deployment/config
             topic write homeassistant/sensor/{{ $deviceId }}/{{ $host }}_deployed_revision/config
