@@ -244,7 +244,7 @@ script:
         default:
           - choose:
               - conditions: "{{ operation == 'resume' }}"
-                sequence:
+                sequence: &resume_phone_queue
                   - action: music_assistant.get_queue
                     target:
                       entity_id: "{{ phone_player }}"
@@ -269,16 +269,23 @@ script:
                               problem: Your phone queue is empty, and no playlist or recent track could be started. Open Music Assistant to choose music.
               - conditions: "{{ operation in ['transfer', 'handoff'] }}"
                 sequence:
-                  - action: music_assistant.get_queue
-                    target:
-                      entity_id: media_player.rocket
-                    response_variable: rocket_queue
-                    continue_on_error: true
-                  - action: music_assistant.get_queue
-                    target:
-                      entity_id: media_player.framework
-                    response_variable: framework_queue
-                    continue_on_error: true
+                  - variables:
+                      rocket_queue: {}
+                      framework_queue: {}
+                  - if: "{{ has_value('media_player.rocket') }}"
+                    then:
+                      - action: music_assistant.get_queue
+                        target:
+                          entity_id: media_player.rocket
+                        response_variable: rocket_queue
+                        continue_on_error: true
+                  - if: "{{ has_value('media_player.framework') }}"
+                    then:
+                      - action: music_assistant.get_queue
+                        target:
+                          entity_id: media_player.framework
+                        response_variable: framework_queue
+                        continue_on_error: true
                   - variables:
                       source: >-
                         {% set queues = dict(rocket_queue | default({}),
@@ -298,6 +305,7 @@ script:
                     then:
                       - condition: template
                         value_template: "{{ has_value(phone_player) }}"
+                      - *headphones_connected
                       - action: music_assistant.transfer_queue
                         target:
                           entity_id: "{{ phone_player }}"
@@ -306,8 +314,7 @@ script:
                           auto_play: true
                     else:
                       - if: "{{ operation == 'handoff' }}"
-                        then:
-                          - action: script.music_headphones_prompt
+                        then: *resume_phone_queue
                         else:
                           - variables:
                               problem: Neither desktop has an available music queue. Open Music Assistant to choose music.

@@ -345,9 +345,9 @@ class HeadphoneTests(unittest.IsolatedAsyncioTestCase):
         await self.run_action("handoff")
         self.assertEqual(self.calls[0][2]["source_player"], FRAMEWORK)
 
-    async def test_handoff_leaves_paused_queues_alone(self):
+    async def test_handoff_resumes_phone_with_no_active_desktop(self):
         await self.run_action("handoff")
-        self.assertEqual([call[:2] for call in self.calls], [("script", "music_headphones_prompt")])
+        self.assertEqual([call[:2] for call in self.calls], [("media_player", "media_play")])
 
     async def test_away_handoff_resumes_phone_without_taking_playing_desktop(self):
         self.hass.states.async_set("input_boolean.at_home", "off")
