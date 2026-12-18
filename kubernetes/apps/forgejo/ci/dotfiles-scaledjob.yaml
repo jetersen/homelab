@@ -62,7 +62,7 @@ spec:
                 mountPath: /runner
         containers:
           - name: runner
-            image: forgejo.jetersen.dev/jetersen/homelab/runner-job:1.20.2@sha256:ab9d3805c54045439ef3c85a50559d15af66aee94864f06f7f056514ff942c72
+            image: forgejo.jetersen.dev/jetersen/homelab/runner-job:1.21.1@sha256:e1b5205ba6225ba6f8a653d2bfda554055c1110475df976fcba3861449688530
             command: [/bin/bash, -ec]
             # Exit status 2 means the queued task disappeared before this worker claimed it.
             args:
