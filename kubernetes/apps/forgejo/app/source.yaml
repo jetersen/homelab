@@ -5,5 +5,5 @@ metadata:
   name: forgejo
 spec:
   ref:
-    tag: 17.3.4
+    tag: 17.3.5
   url: oci://code.forgejo.org/forgejo-helm/forgejo
