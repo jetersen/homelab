@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: searxng
-          image: ghcr.io/searxng/searxng:2026.12.18-d370bd309@sha256:bade17a7edf206091d44fa6230705e3710a99c72c8a050bfa6d9e9c3abbb14a5
+          image: ghcr.io/searxng/searxng:2026.12.19-d32e8c0b9@sha256:fef6fc765bbf465797b1aa22373b0f034ed2b92943f39ded6d91ab6a7704b84d
           env:
             - name: TZ
               value: Europe/Copenhagen
@@ -81,7 +81,7 @@ spec:
               mountPath: /tmp
       initContainers:
         - name: configure
-          image: ghcr.io/searxng/searxng:2026.12.18-d370bd309@sha256:bade17a7edf206091d44fa6230705e3710a99c72c8a050bfa6d9e9c3abbb14a5
+          image: ghcr.io/searxng/searxng:2026.12.19-d32e8c0b9@sha256:fef6fc765bbf465797b1aa22373b0f034ed2b92943f39ded6d91ab6a7704b84d
           command: [/usr/local/searxng/.venv/bin/python, /config/configure.py]
           securityContext:
             allowPrivilegeEscalation: false
