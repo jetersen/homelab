@@ -174,7 +174,7 @@ spec:
                   type: RuntimeDefault
               containers:
               - name: export
-                image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.2@sha256:fede04f2c694cc998fef52b3e3ec4105562810f556c5a06cb40df7d7d78aa581
+                image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
                 args:
                 - home-assistant
                 securityContext:
@@ -440,7 +440,7 @@ spec:
                   type: RuntimeDefault
               containers:
               - name: export
-                image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.2@sha256:fede04f2c694cc998fef52b3e3ec4105562810f556c5a06cb40df7d7d78aa581
+                image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
                 args:
                 - zigbee
                 env:
