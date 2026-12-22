@@ -165,6 +165,27 @@ spec:
       enabled: true
       # Corrected, pinned upstream dashboards are provisioned by Grafana's Kustomization.
       dashboards:
+        # Grafana projects these ConfigMaps, which the chart disables by default.
+        k8s-resources-cluster:
+          enabled: true
+        k8s-resources-namespace:
+          enabled: true
+        k8s-resources-node:
+          enabled: true
+        k8s-resources-nodes-overview:
+          enabled: true
+        k8s-resources-pod:
+          enabled: true
+        k8s-resources-workload:
+          enabled: true
+        k8s-resources-workloads-namespace:
+          enabled: true
+        persistentvolumesusage:
+          enabled: true
+        prometheus:
+          enabled: true
+        prometheus-remote-write:
+          enabled: true
         apiserver:
           enabled: false
         kubelet:
