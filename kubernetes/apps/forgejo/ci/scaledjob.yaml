@@ -69,7 +69,7 @@ spec:
                 mountPath: /runner
         containers:
           - name: runner
-            image: forgejo.jetersen.dev/jetersen/homelab/runner-job:1.21.4@sha256:c2b6428755f77ec749e92d24559a97bff4b25f020729c3220213366d085eb5f9
+            image: forgejo.jetersen.dev/jetersen/homelab/runner-job:1.21.5@sha256:7a190e2ca81ca8dd92e3ef0d7dd6c83442bf0b29f16468a58932b8b815cbc507
             command: [/bin/bash, -ec]
             # Exit status 2 means Rocket claimed the queued task first; finish without a failed Job.
             args:
