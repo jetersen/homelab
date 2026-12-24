@@ -616,3 +616,26 @@ test("multiple Flux patches with identical minor provenance share one matrix", (
     "1.37",
   ]);
 });
+
+test("Music Assistant deployment updates require a published private CI tag", async () => {
+  const config = JSON.parse(await readFile(".forgejo/renovate.json", "utf8"));
+  const image = "forgejo.jetersen.dev/jetersen/music-assistant";
+  const rule = config.packageRules.find((entry) => entry.matchPackageNames?.includes(image));
+  assert.deepEqual(rule.matchDatasources, ["docker"]);
+  assert.equal(rule.pinDigests, true);
+  assert.equal(rule.ignoreUnstable, false);
+  assert.equal(rule.versioning, "semver");
+  const tags = new RegExp(rule.allowedVersions.slice(1, -1));
+  assert.match("2.11.0-private.ci.23.1", tags);
+  for (const tag of [
+    "2.11.0",
+    "2.11.0-private.1",
+    "2.11.0-private.ci.23",
+    "2.11.0-private.ci.23.1-dev",
+  ]) {
+    assert.doesNotMatch(tag, tags);
+  }
+  assert.ok(
+    !config.customManagers.some((manager) => manager.depNameTemplate === "music-assistant/server"),
+  );
+});
