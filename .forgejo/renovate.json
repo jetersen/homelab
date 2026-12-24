@@ -70,11 +70,11 @@
       "automerge": false
     },
     {
-      "description": "Open worker review PRs with matching source pins",
+      "description": "Automerge worker updates with matching source pins after required checks",
       "matchFileNames": ["infrastructure/renovate/worker/Dockerfile"],
       "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
       "dependencyDashboardApproval": false,
-      "automerge": false,
+      "automerge": true,
       "postUpgradeTasks": {
         "commands": ["python3 /opt/renovate/sync-source.py"],
         "fileFilters": ["infrastructure/renovate/worker/Dockerfile"],
