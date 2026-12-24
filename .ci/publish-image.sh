@@ -32,23 +32,23 @@ if skopeo inspect --config "docker://$release" \
   verify_release_labels
   echo "Reusing $release; skipping build and release push."
 elif grep -Eqi 'manifest unknown|MANIFEST_UNKNOWN|no such manifest' "$directory/error"; then
-  podman build --format oci --ignorefile "$dockerfile.dockerignore" -f "$dockerfile" --build-arg REVISION="$revision" \
+  podman-remote build --format oci --ignorefile "$dockerfile.dockerignore" -f "$dockerfile" --build-arg REVISION="$revision" \
     --build-arg VERSION="$version" --build-arg SOURCE_DATE_EPOCH="$epoch" \
     -t "$release" .
-  podman image inspect "$release" --format '{{json .}}' > "$directory/local-config"
+  podman-remote image inspect "$release" --format '{{json .}}' > "$directory/local-config"
   # Podman's local inspection uses Config; registry inspection uses config.
   jq '{config: .Config}' "$directory/local-config" > "$directory/config"
   verify_release_labels
   if [ "$component" = backup-helper ]; then
-    podman run --pull=never --rm --network none --read-only --user 1000:1000 \
+    podman-remote run --pull=never --rm --network none --read-only --user 1000:1000 \
       --cap-drop ALL --security-opt no-new-privileges "$release" --help
   elif [ "$component" = renovate-operator ]; then
-    podman run --pull=never --rm --network none --read-only --cap-drop ALL \
+    podman-remote run --pull=never --rm --network none --read-only --cap-drop ALL \
       --security-opt no-new-privileges "$release" --help
   elif [ "$component" = renovate-worker ]; then
-    podman run --pull=never --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+    podman-remote run --pull=never --rm --network none --cap-drop ALL --security-opt no-new-privileges \
       --entrypoint bash "$release" -c 'node --check /opt/renovate/config.cjs && nix --version && python3 --version && command -v install-tool'
-    podman run --pull=never --rm -i --network none --cap-drop ALL --security-opt no-new-privileges \
+    podman-remote run --pull=never --rm -i --network none --cap-drop ALL --security-opt no-new-privileges \
       --entrypoint bash \
       -e RENOVATE_SOURCE_PATH=/usr/local/renovate \
       -e RENOVATE_POLICY_PATH=/opt/renovate/renovate-upgrade-policy.mjs \
@@ -57,11 +57,11 @@ elif grep -Eqi 'manifest unknown|MANIFEST_UNKNOWN|no such manifest' "$directory/
         exec /usr/local/renovate/node --test /tmp/upgrade-policy.integration.test.mjs
       ' < infrastructure/renovate/worker/upgrade-policy.integration.test.mjs
   else
-    podman run --pull=never --rm -i --network none --read-only --cap-drop ALL \
+    podman-remote run --pull=never --rm -i --network none --read-only --cap-drop ALL \
       --security-opt no-new-privileges "$release" \
       bash -s < .ci/check-runner.sh
   fi
-  podman save --format oci-archive --output "$directory/image.tar" "$release"
+  podman-remote save --format oci-archive --output "$directory/image.tar" "$release"
   skopeo copy --format oci "oci-archive:$directory/image.tar" "docker://$release"
   skopeo inspect --raw "docker://$release" |
     jq -e '.mediaType == "application/vnd.oci.image.manifest.v1+json"' > /dev/null

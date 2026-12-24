@@ -19,7 +19,7 @@ FROM registry.k8s.io/kubectl:v1.38.0@sha256:7e9c684fa950b451d3e0a1a70f58ed589687
 FROM docker.io/library/node:26.15.1-trixie-slim@sha256:a74d637856659a6f5bb7e8e815a0c9c0be1901711ae0d0279c1e8a53e8d0c27e
 
 RUN apt-get update \
-    && apt-get install --no-install-recommends -y podman skopeo bash ca-certificates curl git jq openssh-client tar gzip python3 python3-venv libicu76 gcc libc6-dev libssl3t64 libstdc++6 zlib1g nix-bin \
+    && apt-get install --no-install-recommends -y podman-remote skopeo bash ca-certificates curl git jq openssh-client tar gzip python3 python3-venv libicu76 gcc libc6-dev libssl3t64 libstdc++6 zlib1g nix-bin \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /etc/nix \
     && groupadd --system nixbld \

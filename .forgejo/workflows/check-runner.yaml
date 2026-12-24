@@ -17,7 +17,7 @@ jobs:
       - name: Build and validate runner
         run: |
           image="homelab-runner:validate-${GITHUB_SHA}-${GITHUB_RUN_ID}"
-          trap 'podman image rm "$image" > /dev/null 2>&1 || true' EXIT
-          podman build --format oci --ignorefile infrastructure/forgejo/runner/Dockerfile.dockerignore -f infrastructure/forgejo/runner/Dockerfile -t "$image" .
-          podman run --pull=never --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
+          trap 'podman-remote image rm "$image" > /dev/null 2>&1 || true' EXIT
+          podman-remote build --format oci --ignorefile infrastructure/forgejo/runner/Dockerfile.dockerignore -f infrastructure/forgejo/runner/Dockerfile -t "$image" .
+          podman-remote run --pull=never --rm -i --network none --read-only --cap-drop ALL --security-opt no-new-privileges \
             "$image" bash -s < .ci/check-runner.sh

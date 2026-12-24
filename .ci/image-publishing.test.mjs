@@ -202,7 +202,7 @@ function publisher(t, scenario = "existing", component = "runner-job") {
   const log = join(f.root, "containers.log");
   writeFileSync(log, "");
   writeFileSync(
-    join(bin, "podman"),
+    join(bin, "podman-remote"),
     `#!/usr/bin/env node
 const fs = require('node:fs');
 const args = process.argv.slice(2);
@@ -231,7 +231,7 @@ if (args[0] === 'copy' && args.includes('--preserve-digests')) {
 `,
     { mode: 0o755 },
   );
-  copyFileSync(join(bin, "podman"), join(bin, "skopeo"));
+  copyFileSync(join(bin, "podman-remote"), join(bin, "skopeo"));
   const publish = () =>
     f.run(
       "bash",

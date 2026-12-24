@@ -5,7 +5,7 @@ test "$VERSION_CODENAME" = trixie
 node --version
 git --version
 docker --version
-podman --version
+podman-remote --version
 skopeo --version
 kubectl version --client
 curl --version
