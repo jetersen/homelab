@@ -63,6 +63,7 @@ async function configure({ env = process.env, gate, token = githubToken } = {}) 
     configFileNames: [".forgejo/renovate.json"],
     gitAuthor: "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
     allowedCommands: [
+      "^python3 /opt/renovate/sync-source[.]py$",
       "^bash \\.ci/renovate-dotnet-locks\\.sh$",
       "^nixos/packages/update-(claude-code|t3code)[.]sh [0-9]+\\.[0-9]+\\.[0-9]+$",
       '^nix --extra-experimental-features "nix-command flakes" flake lock$',

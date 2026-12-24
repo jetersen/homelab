@@ -57,18 +57,29 @@
   ],
   "packageRules": [
     {
-      "description": "Review patched Renovate runtimes together with their pinned released source",
+      "description": "Review the patched operator together with its pinned released source",
       "matchFileNames": [
         "infrastructure/renovate/**",
         "kubernetes/apps/renovate/app/source.yaml"
       ],
       "matchPackageNames": [
         "ghcr.io/mogenius/helm-charts/renovate-operator",
-        "ghcr.io/mogenius/renovate-operator",
-        "ghcr.io/renovatebot/renovate"
+        "ghcr.io/mogenius/renovate-operator"
       ],
       "dependencyDashboardApproval": true,
       "automerge": false
+    },
+    {
+      "description": "Open worker review PRs with matching source pins",
+      "matchFileNames": ["infrastructure/renovate/worker/Dockerfile"],
+      "matchPackageNames": ["ghcr.io/renovatebot/renovate"],
+      "dependencyDashboardApproval": false,
+      "automerge": false,
+      "postUpgradeTasks": {
+        "commands": ["python3 /opt/renovate/sync-source.py"],
+        "fileFilters": ["infrastructure/renovate/worker/Dockerfile"],
+        "executionMode": "branch"
+      }
     },
     {
       "description": "Restore NuGet locks with the verified local TrueNAS SDK feed",

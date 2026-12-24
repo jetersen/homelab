@@ -51,8 +51,10 @@ bounded retries while Forgejo calculates mergeability. Its tests reject rebase
 fallback and review-only updates. An explicit behind-base policy also forces a
 regenerated commit when only history changed; equal trees still cannot fast-forward
 across divergent commits.
-Upgrade the base image and pinned source together; the build rejects a version
-mismatch. Rebuild generated imports through the upstream generator.
+Scheduled and manual scans can open worker update PRs directly. The worker's
+post-upgrade command synchronizes the release archive, checksum and version
+check with the Docker base. Review the adapter patch against the new source
+before merging. Operator updates still require dashboard approval. Rebuild generated imports through the upstream generator.
 Worker publication tests rule merging against its bundled Renovate source before
 pushing the image.
 It includes Nix; Renovate's Containerbase installs other required tools in

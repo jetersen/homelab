@@ -1,14 +1,14 @@
-FROM ghcr.io/renovatebot/renovate:45.39.1@sha256:5e7453bef0817962fcd2043a2f7a898bd21c182974b1f079708df7b01ad69141
+FROM ghcr.io/renovatebot/renovate:45.51.0@sha256:0e5df769fac0af59861dea49322011caf1fbb52782e45202c541eaf1490645a2
 USER root
 RUN apt-get update && apt-get install --no-install-recommends -y nix-bin patch python3 \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /nix/store /nix/var/nix /etc/nix /cache \
     && printf 'build-users-group =\nsandbox = false\n' > /etc/nix/nix.conf \
     && chown -R 12021:12021 /nix /cache
-ADD --checksum=sha256:7b44564a61883dcedadccbfb89cf7bdbd54ad9f61e5357ddc24e2d32a353f84a https://api.github.com/repos/renovatebot/renovate/tarball/45.39.1 /tmp/renovate-source.tar.gz
+ADD --checksum=sha256:ddd3cbaa0884da6c44d99722e5a4ab9314a53c7be2d58db04d6fe12c79eb0afb https://api.github.com/repos/renovatebot/renovate/tarball/45.51.0 /tmp/renovate-source.tar.gz
 RUN mkdir /tmp/renovate-source \
     && tar -xzf /tmp/renovate-source.tar.gz --strip-components=1 -C /tmp/renovate-source \
-    && test "$(node -p 'require("/usr/local/renovate/package.json").version')" = 45.39.1 \
+    && test "$(node -p 'require("/usr/local/renovate/package.json").version')" = 45.51.0 \
     && cp -a /tmp/renovate-source/lib /tmp/renovate-source/data /usr/local/renovate/ \
     && cp -a /tmp/renovate-source/tools/. /usr/local/renovate/tools/ \
     && rm -rf /tmp/renovate-source /tmp/renovate-source.tar.gz
@@ -21,11 +21,12 @@ COPY infrastructure/renovate/worker/reattempt-automerge.patch /tmp/reattempt-aut
 COPY infrastructure/renovate/worker/reattempt-automerge.mjs /usr/local/renovate/lib/modules/platform/gitea/reattempt-automerge.mjs
 COPY infrastructure/renovate/worker/should-force-rebase.mjs /usr/local/renovate/lib/workers/repository/update/branch/should-force-rebase.mjs
 RUN cd /usr/local/renovate \
-    && patch -p1 < /tmp/reattempt-automerge.patch \
+    && patch --fuzz=0 -p1 < /tmp/reattempt-automerge.patch \
     && ./node tools/generate-imports.mjs \
     && ./node --input-type=module -e "import assert from 'node:assert/strict'; import * as forgejo from './lib/modules/platform/forgejo/index.ts'; assert.equal(typeof forgejo.reattemptPlatformAutomerge, 'function')"
 COPY --chmod=755 infrastructure/renovate/worker/renovate.sh /usr/local/sbin/renovate
 COPY infrastructure/renovate/worker/config.cjs /opt/renovate/config.cjs
+COPY infrastructure/renovate/worker/sync-source.py /opt/renovate/sync-source.py
 COPY .ci/renovate-upgrade-policy.mjs /opt/renovate/renovate-upgrade-policy.mjs
 USER 12021
 RUN mkdir -p /tmp/nix-check \
