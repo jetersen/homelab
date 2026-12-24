@@ -31,3 +31,21 @@ func TestPendingEventSurvivesRun(t *testing.T) {
 		})
 	}
 }
+
+func TestMergeFollowUpAndFullScan(t *testing.T) {
+	merge := &types.RenovateStatusUpdate{Status: api.JobStatusScheduled, Priority: api.MergeRebasePriority}
+	state := &api.RenovateProjectState{Status: api.JobStatusRunning}
+	GetUpdateStatusForProject(state, merge)
+	GetUpdateStatusForProject(state, &types.RenovateStatusUpdate{Status: api.JobStatusCompleted})
+	if state.Priority != api.MergeRebasePriority || state.Status != api.JobStatusScheduled {
+		t.Fatalf("lost merge guard: %+v", state)
+	}
+	for _, priority := range []int32{0, 1, 2} {
+		state.Priority = api.MergeRebasePriority
+		GetUpdateStatusForProject(state, &types.RenovateStatusUpdate{Status: api.JobStatusScheduled, Priority: priority})
+		GetUpdateStatusForProject(state, merge)
+		if state.Priority != priority {
+			t.Fatalf("merge replaced full scan at priority %d", priority)
+		}
+	}
+}

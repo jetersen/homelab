@@ -63,3 +63,16 @@ test("other rebase policies keep their existing commit behavior", async () => {
     false,
   );
 });
+
+test("merge runs only process stale branches with open PRs", async () => {
+  const { skipMergeBranch } = await import("./should-force-rebase.mjs");
+  const env = { MERGE_REBASE_ONLY: "true" };
+  const stale = { isBranchBehindBase: async () => true };
+  const open = { state: "open" };
+  assert.equal(await skipMergeBranch({}, stale, true, open, env), false);
+  assert.equal(await skipMergeBranch({}, stale, false, open, env), true);
+  assert.equal(await skipMergeBranch({}, stale, true, null, env), true);
+  assert.equal(await skipMergeBranch({}, stale, true, { state: "closed" }, env), true);
+  assert.equal(await skipMergeBranch({}, { isBranchBehindBase: async () => false }, true, open, env), true);
+  assert.equal(await skipMergeBranch({}, stale, false, null, {}), false);
+});

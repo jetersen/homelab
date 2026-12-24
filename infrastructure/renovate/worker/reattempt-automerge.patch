@@ -2,6 +2,10 @@
 +++ b/lib/modules/platform/gitea/index.ts
 @@ -0,0 +1 @@
 +import { reattemptAutomerge } from './reattempt-automerge.mjs';
+@@ -610,0 +612,3 @@
++      if (process.env.MERGE_REBASE_ONLY === 'true') {
++        throw new Error('Merge follow-up cannot create pull requests');
++      }
 @@ -626,8 +627,3 @@
 -              await helper.mergePR(http, config.repository, gpr.number, {
 -                Do:
@@ -31,7 +35,12 @@
 --- a/lib/workers/repository/update/branch/index.ts
 +++ b/lib/workers/repository/update/branch/index.ts
 @@ -0,0 +1 @@
-+import { shouldForceRebase } from './should-force-rebase.mjs';
++import { shouldForceRebase, skipMergeBranch } from './should-force-rebase.mjs';
+@@ -119,0 +121,4 @@
++  if (await skipMergeBranch(config, scm, branchExists, branchPr)) {
++    logger.debug('Merge follow-up skipped branch without a stale open PR');
++    return { branchExists, result: 'needs-approval' };
++  }
 @@ -759 +760 @@
 -      config.forceCommit = forcedManually || config.isConflicted;
 +      config.forceCommit = forcedManually || config.isConflicted || (await shouldForceRebase(config, scm));

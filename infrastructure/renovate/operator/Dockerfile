@@ -9,7 +9,7 @@ COPY infrastructure/renovate/operator/pending_events_test.go src/internal/utils/
 COPY infrastructure/renovate/operator/forgejo_push_test.go src/webhook/forgejo_push_test.go
 WORKDIR /source/src
 RUN go test ./internal/utils ./webhook ./internal/crdManager ./internal/renovate ./gitProviderClients/forgejoProvider
-RUN CGO_ENABLED=0 go build -tags timetzdata -trimpath -ldflags='-s -w -X main.Version=7.2.0-events.1' -o /operator ./cmd/main.go
+RUN CGO_ENABLED=0 go build -tags timetzdata -trimpath -ldflags='-s -w -X main.Version=7.2.0-events.2' -o /operator ./cmd/main.go
 FROM ghcr.io/mogenius/renovate-operator:7.2.0@sha256:78b16525ca33a2f4df287a26a33b4168cdac0f06374900690f4789c618c011ea
 ARG REVISION
 ARG VERSION
