@@ -5,8 +5,8 @@ runner:
   timeout: 45m
   shutdown_timeout: 1m
   labels:
-    - linux-docker:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.22.3@sha256:bfc6923473e7178fd0308aa369fd02c3f67aff5a8d11f7bfd3dd214adb259086
-    - runner-kubernetes:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.22.3@sha256:bfc6923473e7178fd0308aa369fd02c3f67aff5a8d11f7bfd3dd214adb259086
+    - linux-docker:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.23.1@sha256:d7935b7c849f7c9151413c92971ff5003aaa6130e681a23e3ac180d61e26a3df
+    - runner-kubernetes:docker://forgejo.jetersen.dev/jetersen/homelab/runner-job:1.23.1@sha256:d7935b7c849f7c9151413c92971ff5003aaa6130e681a23e3ac180d61e26a3df
   envs:
     # Leave CPU time for concurrent Nix builds and cluster services.
     GOMAXPROCS: "1"
