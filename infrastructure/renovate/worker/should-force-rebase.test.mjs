@@ -73,6 +73,9 @@ test("merge runs only process stale branches with open PRs", async () => {
   assert.equal(await skipMergeBranch({}, stale, false, open, env), true);
   assert.equal(await skipMergeBranch({}, stale, true, null, env), true);
   assert.equal(await skipMergeBranch({}, stale, true, { state: "closed" }, env), true);
-  assert.equal(await skipMergeBranch({}, { isBranchBehindBase: async () => false }, true, open, env), true);
+  assert.equal(
+    await skipMergeBranch({}, { isBranchBehindBase: async () => false }, true, open, env),
+    true,
+  );
   assert.equal(await skipMergeBranch({}, stale, false, null, {}), false);
 });
