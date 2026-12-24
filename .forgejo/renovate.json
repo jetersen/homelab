@@ -106,13 +106,15 @@
     },
     {
       "description": "TrueNAS SDK upgrades use GitHub release assets and a reviewed lockfile update",
-      "matchDatasources": [
-        "nuget"
-      ],
-      "matchPackageNames": [
-        "Jetersen.Pulumi.TrueNas"
-      ],
-      "enabled": false
+      "matchManagers": ["nuget"],
+      "matchDepNames": ["Jetersen.Pulumi.TrueNas"],
+      "overrideDatasource": "github-releases",
+      "overridePackageName": "jetersen/pulumi-truenas",
+      "registryUrls": ["https://github.com"],
+      "extractVersion": "^v(?<version>\\d+\\.\\d+\\.\\d+)$",
+      "versioning": "semver",
+      "dependencyDashboardApproval": true,
+      "automerge": false
     },
     {
       "description": "Update GitHub and Forgejo references to each GitHub action together",

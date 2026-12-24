@@ -33,10 +33,13 @@ domain and add the tailnet suffix in the NAS's additional DNS search domains;
 that list replaces the resolver's default search domain.
 
 The [provider](https://github.com/jetersen/pulumi-truenas) is restored from a
-checksum-verified release asset, avoiding a GitHub Packages credential. To upgrade
-it, update the package reference, rerun `restore-provider.py`, and restore without
-locked mode to refresh the lockfile. Renovate manages application versions;
-provider upgrades need a reviewed lockfile update.
+checksum-verified release asset, avoiding a GitHub Packages credential.
+[Renovate](../../.forgejo/renovate.json) tracks stable GitHub releases and
+requires dashboard approval before opening an SDK upgrade PR. Its
+[restore task](../../.ci/renovate-dotnet-locks.sh) runs
+[restore-provider.py](restore-provider.py) to populate the local feed before
+refreshing solution lockfiles. Review the package reference and lockfile
+together before merging.
 
 ## Forgejo deployment
 
