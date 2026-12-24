@@ -29,7 +29,7 @@ spec:
       forwardCacheToJobs: false
     webhook:
       triggerOnEvent:
-        pullRequest: [edited]
+        pullRequest: [edited, merged]
         issues: [edited]
         push: []
       enabled: true
