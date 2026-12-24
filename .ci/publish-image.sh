@@ -27,28 +27,28 @@ verify_release_labels() {
 
 # Do this before building: a published release is immutable, including on reruns
 # and on a different runner with a different build cache.
-if docker buildx imagetools inspect "$release" --format '{{json .Image}}' \
+if skopeo inspect --config "docker://$release" \
     > "$directory/config" 2> "$directory/error"; then
   verify_release_labels
   echo "Reusing $release; skipping build and release push."
-elif grep -Eqi 'manifest unknown|MANIFEST_UNKNOWN|: not found|no such manifest' "$directory/error"; then
-  docker build -f "$dockerfile" --build-arg REVISION="$revision" \
+elif grep -Eqi 'manifest unknown|MANIFEST_UNKNOWN|no such manifest' "$directory/error"; then
+  podman build --format oci --ignorefile "$dockerfile.dockerignore" -f "$dockerfile" --build-arg REVISION="$revision" \
     --build-arg VERSION="$version" --build-arg SOURCE_DATE_EPOCH="$epoch" \
     -t "$release" .
-  docker image inspect "$release" --format '{{json .}}' > "$directory/local-config"
-  # Docker's local inspection uses Config; registry inspection uses config.
+  podman image inspect "$release" --format '{{json .}}' > "$directory/local-config"
+  # Podman's local inspection uses Config; registry inspection uses config.
   jq '{config: .Config}' "$directory/local-config" > "$directory/config"
   verify_release_labels
   if [ "$component" = backup-helper ]; then
-    docker run --rm --network none --read-only --user 1000:1000 \
+    podman run --pull=never --rm --network none --read-only --user 1000:1000 \
       --cap-drop ALL --security-opt no-new-privileges "$release" --help
   elif [ "$component" = renovate-operator ]; then
-    docker run --rm --network none --read-only --cap-drop ALL \
+    podman run --pull=never --rm --network none --read-only --cap-drop ALL \
       --security-opt no-new-privileges "$release" --help
   elif [ "$component" = renovate-worker ]; then
-    docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges \
+    podman run --pull=never --rm --network none --cap-drop ALL --security-opt no-new-privileges \
       --entrypoint bash "$release" -c 'node --check /opt/renovate/config.cjs && nix --version && python3 --version && command -v install-tool'
-    docker run --rm -i --network none --cap-drop ALL --security-opt no-new-privileges \
+    podman run --pull=never --rm -i --network none --cap-drop ALL --security-opt no-new-privileges \
       --entrypoint bash \
       -e RENOVATE_SOURCE_PATH=/usr/local/renovate \
       -e RENOVATE_POLICY_PATH=/opt/renovate/renovate-upgrade-policy.mjs \
@@ -57,13 +57,13 @@ elif grep -Eqi 'manifest unknown|MANIFEST_UNKNOWN|: not found|no such manifest' 
         exec /usr/local/renovate/node --test /tmp/upgrade-policy.integration.test.mjs
       ' < infrastructure/renovate/worker/upgrade-policy.integration.test.mjs
   else
-    docker run --rm -i --network none --read-only --cap-drop ALL \
+    podman run --pull=never --rm -i --network none --read-only --cap-drop ALL \
       --security-opt no-new-privileges "$release" \
       bash -s < .ci/check-runner.sh
   fi
-  docker image save --output "$directory/image.tar" "$release"
-  skopeo copy --format oci "docker-archive:$directory/image.tar" "docker://$release"
-  docker buildx imagetools inspect "$release" --raw |
+  podman save --format oci-archive --output "$directory/image.tar" "$release"
+  skopeo copy --format oci "oci-archive:$directory/image.tar" "docker://$release"
+  skopeo inspect --raw "docker://$release" |
     jq -e '.mediaType == "application/vnd.oci.image.manifest.v1+json"' > /dev/null
 else
   cat "$directory/error" >&2
@@ -75,16 +75,16 @@ if [ -n "$(git diff --name-only HEAD FETCH_HEAD -- "${paths[@]}")" ]; then
   echo "Newer $component inputs exist; leaving main unchanged."
   exit 0
 fi
-digest=$(docker buildx imagetools inspect "$release" --format '{{.Manifest.Digest}}')
-if docker buildx imagetools inspect "$image:main" --format '{{.Manifest.Digest}}' \
+digest=$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$release")
+if skopeo inspect --no-tags --format '{{.Digest}}' "docker://$image:main" \
     > "$directory/main-digest" 2> "$directory/error"; then
   if [ "$(cat "$directory/main-digest")" = "$digest" ]; then
     echo "$image:main already points to $version."
     exit 0
   fi
-elif ! grep -Eqi 'manifest unknown|MANIFEST_UNKNOWN|: not found|no such manifest' "$directory/error"; then
+elif ! grep -Eqi 'manifest unknown|MANIFEST_UNKNOWN|no such manifest' "$directory/error"; then
   cat "$directory/error" >&2
   exit 1
 fi
-docker buildx imagetools create --prefer-index=false --tag "$image:main" "$image@$digest"
-test "$(docker buildx imagetools inspect "$image:main" --format '{{.Manifest.Digest}}')" = "$digest"
+skopeo copy --preserve-digests "docker://$image@$digest" "docker://$image:main"
+test "$(skopeo inspect --no-tags --format '{{.Digest}}' "docker://$image:main")" = "$digest"

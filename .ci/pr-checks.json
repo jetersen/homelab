@@ -6,6 +6,7 @@
     "package*.json",
     "requirements-dev.txt",
     ".ci/check-runner.sh",
+    ".ci/setup-podman.sh",
     ".forgejo/workflows/check-runner.yaml"
   ],
   "csharp": [
@@ -46,6 +47,7 @@
     ".forgejo/workflows/check-style-python.yaml"
   ],
   "upgrade_policy": [
+    ".ci/setup-podman.sh",
     "infrastructure/renovate/**",
     ".ci/renovate-upgrade-policy*.mjs",
     ".forgejo/workflows/check-upgrade-policy.yaml",

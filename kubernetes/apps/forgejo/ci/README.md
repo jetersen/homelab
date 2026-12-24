@@ -1,8 +1,10 @@
 # Forgejo CI workers
 
 Use `linux-docker` for jobs that run on either pool. Rocket runs the same OCI
-image with rootless Podman. Use `runner-rocket` for Rocket only and
-`[linux-docker, runner-kubernetes]` for jobs that require Docker Buildx.
+image with rootless Podman. Use `runner-rocket` for image builds and
+[connect Podman](../../../../.ci/setup-podman.sh) to the mounted runner socket.
+Use `[linux-docker, runner-kubernetes]` when a job needs the shared Docker
+backend or cluster network access.
 The [ScaledJob](scaledjob.yaml)
 and [dotfiles ScaledJob](dotfiles-scaledjob.yaml) define polling, concurrency,
 job lifetime, and rollout behavior;

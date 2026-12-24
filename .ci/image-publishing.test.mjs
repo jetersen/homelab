@@ -199,16 +199,16 @@ function publisher(t, scenario = "existing", component = "runner-job") {
   const values = f.release(component).values;
   const bin = join(f.root, "bin");
   mkdirSync(bin);
-  const log = join(f.root, "docker.log");
+  const log = join(f.root, "containers.log");
   writeFileSync(log, "");
   writeFileSync(
-    join(bin, "docker"),
+    join(bin, "podman"),
     `#!/usr/bin/env node
 const fs = require('node:fs');
 const args = process.argv.slice(2);
-fs.appendFileSync(process.env.DOCKER_LOG, JSON.stringify(args) + '\\n');
+fs.appendFileSync(process.env.CONTAINER_LOG, JSON.stringify(args) + '\\n');
 const mode = process.env.SCENARIO;
-const built = process.env.DOCKER_LOG + '.built';
+const built = process.env.CONTAINER_LOG + '.built';
 const labels = {
   'org.opencontainers.image.revision': mode.endsWith('wrong-labels') ? 'wrong' : process.env.${prefix}_REVISION,
   'org.opencontainers.image.version': process.env.${prefix}_VERSION
@@ -216,22 +216,22 @@ const labels = {
 if (args[0] === 'run' && args.some(a => a.includes('node --test')) && mode === 'missing-integration-failure') process.exit(1);
 if (args[0] === 'build') fs.writeFileSync(built, 'yes');
 if (args.slice(0,2).join(' ') === 'image inspect') console.log(JSON.stringify({Config:{Labels:labels}}));
-if (args.slice(0,3).join(' ') === 'buildx imagetools inspect') {
+if (args[0] === 'inspect') {
   if (args.includes('--raw')) console.log(JSON.stringify({mediaType:mode === 'missing-format' ? 'wrong' : 'application/vnd.oci.image.manifest.v1+json'}));
-  else if (args.includes('{{json .Image}}')) {
+  else if (args.includes('--config')) {
     if (mode.startsWith('missing') && !fs.existsSync(built)) { console.error('manifest unknown'); process.exit(1); }
     if (mode === 'auth') { console.error('unauthorized: authentication required'); process.exit(1); }
     if (mode === 'network') { console.error('host not found in DNS'); process.exit(1); }
     console.log(JSON.stringify({config:{Labels:labels}}));
-  } else console.log(mode === 'advance-main' && args[3].endsWith(':main') && !fs.existsSync(process.env.DOCKER_LOG + '.moved') ? 'sha256:old' : 'sha256:release');
+  } else console.log(mode === 'advance-main' && args.at(-1).endsWith(':main') && !fs.existsSync(process.env.CONTAINER_LOG + '.moved') ? 'sha256:old' : 'sha256:release');
 }
-if (args.slice(0,3).join(' ') === 'buildx imagetools create') {
-  fs.writeFileSync(process.env.DOCKER_LOG + '.moved', 'yes');
+if (args[0] === 'copy' && args.includes('--preserve-digests')) {
+  fs.writeFileSync(process.env.CONTAINER_LOG + '.moved', 'yes');
 }
 `,
     { mode: 0o755 },
   );
-  copyFileSync(join(bin, "docker"), join(bin, "skopeo"));
+  copyFileSync(join(bin, "podman"), join(bin, "skopeo"));
   const publish = () =>
     f.run(
       "bash",
@@ -239,7 +239,7 @@ if (args.slice(0,3).join(' ') === 'buildx imagetools create') {
       {
         ...values,
         PATH: `${bin}:${process.env.PATH}`,
-        DOCKER_LOG: log,
+        CONTAINER_LOG: log,
         SCENARIO: scenario,
         REGISTRY: "registry.invalid",
         REPOSITORY: "Owner/Repo",
@@ -253,7 +253,7 @@ if (args.slice(0,3).join(' ') === 'buildx imagetools create') {
 test("published release skips build, smoke test, push, and unchanged main", (t) => {
   const f = publisher(t);
   assert.equal(f.publish().status, 0);
-  assert.ok(f.calls().every((args) => args.slice(0, 3).join(" ") === "buildx imagetools inspect"));
+  assert.ok(f.calls().every((args) => args[0] === "inspect"));
 });
 for (const scenario of ["wrong-labels", "auth", "network"]) {
   test(`${scenario} stops without building or changing the registry`, (t) => {
@@ -268,6 +268,11 @@ test("missing release builds, smoke tests, and pushes only the SemVer tag", (t) 
   const calls = f.calls();
   assert.equal(calls.filter((a) => a[0] === "build").length, 1);
   assert.equal(calls.filter((a) => a[0] === "run").length, 1);
+  const build = calls.find((args) => args[0] === "build");
+  assert.equal(build[build.indexOf("--format") + 1], "oci");
+  assert.ok(build.includes("infrastructure/forgejo/runner/Dockerfile.dockerignore"));
+  assert.ok(calls.some((args) => args[0] === "save" && args.includes("oci-archive")));
+  assert.ok(calls.some((args) => args[0] === "copy" && args.at(-2).startsWith("oci-archive:")));
   assert.deepEqual(
     calls.filter((a) => a[0] === "copy").map((a) => [...a.slice(0, 3), a.at(-1)]),
     [["copy", "--format", "oci", "docker://registry.invalid/owner/repo/runner-job:0.1.0"]],
@@ -299,7 +304,6 @@ test("new images with incorrect release labels stop before smoke tests or regist
   assert.match(result.stderr, /revision or version label does not match/);
   assert.equal(f.calls().filter((args) => args[0] === "build").length, 1);
   assert.ok(f.calls().every((args) => !["run", "copy"].includes(args[0])));
-  assert.ok(f.calls().every((args) => args.slice(0, 3).join(" ") !== "buildx imagetools create"));
 });
 test("older workflow cannot rewind main when newer component inputs exist", (t) => {
   const f = publisher(t);
@@ -316,20 +320,17 @@ test("moving main copies the release digest without rebuilding or wrapping it in
   const f = publisher(t, "advance-main");
   assert.equal(f.publish().status, 0);
   assert.deepEqual(
-    f.calls().filter((a) => a[2] === "create"),
+    f.calls().filter((a) => a[0] === "copy"),
     [
       [
-        "buildx",
-        "imagetools",
-        "create",
-        "--prefer-index=false",
-        "--tag",
-        "registry.invalid/owner/repo/runner-job:main",
-        "registry.invalid/owner/repo/runner-job@sha256:release",
+        "copy",
+        "--preserve-digests",
+        "docker://registry.invalid/owner/repo/runner-job@sha256:release",
+        "docker://registry.invalid/owner/repo/runner-job:main",
       ],
     ],
   );
-  assert.ok(!f.calls().some((a) => ["build", "copy"].includes(a[0])));
+  assert.ok(!f.calls().some((a) => a[0] === "build"));
 });
 
 test("Renovate gate changes release the worker independently of the operator", (t) => {
@@ -371,5 +372,5 @@ test("the moving tag never advances on an unexpected release format", (t) => {
   const f = publisher(t, "missing-format");
   assert.notEqual(f.publish().status, 0);
   assert.ok(f.calls().some((args) => args.includes("--raw")));
-  assert.ok(f.calls().every((args) => args[2] !== "create"));
+  assert.ok(f.calls().every((args) => !args.includes("--preserve-digests")));
 });
