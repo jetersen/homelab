@@ -33,7 +33,8 @@ during manual and CO2 ventilation; those demands do not restart its cycle.
 
 Only the controller should operate the physical fan. Turning the physical fan plug
 from `off` to `on` in `Auto` mode without active demand starts `Fan +1 hour`
-instead of shutting the fan off. See the package for demand handling, entity
+instead of shutting the fan off, and turning it from `on` to `off` in `Auto` mode
+cancels an active timed manual run. See the package for demand handling, entity
 mappings, thresholds, timers, and safety limits.
 When the fan is on without a known demand, a cancellable one-minute delay retries
 the controller until the reason changes. Unavailable demand helpers still block

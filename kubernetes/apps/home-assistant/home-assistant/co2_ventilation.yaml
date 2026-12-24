@@ -261,6 +261,18 @@ automation:
                trigger.to_state is not none and
                trigger.from_state.state == 'off' and
                trigger.to_state.state == 'on' }}
+          manual_switch_off: >-
+            {{ is_state('input_select.ventilation_fan_mode', 'Auto') and
+               is_state('timer.ventilation_fan_manual_run', 'active') and
+               trigger is defined and
+               trigger.id is defined and
+               trigger.id == 'switch_state' and
+               trigger.from_state is defined and
+               trigger.from_state is not none and
+               trigger.to_state is defined and
+               trigger.to_state is not none and
+               trigger.from_state.state == 'on' and
+               trigger.to_state.state == 'off' }}
       - choose:
           - alias: Treat a manual plug turn-on in Auto mode as Fan +1 hour
             conditions:
@@ -270,6 +282,14 @@ automation:
               - action: script.turn_on
                 target:
                   entity_id: script.ventilation_fan_add_hour
+          - alias: Cancel timed manual run on manual plug turn-off in Auto mode
+            conditions:
+              - condition: template
+                value_template: "{{ manual_switch_off }}"
+            sequence:
+              - action: timer.cancel
+                target:
+                  entity_id: timer.ventilation_fan_manual_run
         default:
           - condition: template
             value_template: >-
