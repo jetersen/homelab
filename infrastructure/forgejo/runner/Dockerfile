@@ -8,7 +8,7 @@ RUN cd compat && go test ./... && cd .. && bash install.sh /out
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS dotnet
 
-FROM docker.io/pulumi/pulumi-base:3.281.0@sha256:70d8edf99ba2c6a7418bd4d2576d78511692163393c2e15dbd77ca277bb5480c AS pulumi
+FROM docker.io/pulumi/pulumi-base:3.282.0@sha256:faf6d565d75e9aa8c95f67994b01b1760e1e5a7482a3bf84a983067d525ad012 AS pulumi
 FROM ghcr.io/fluxcd/flux-cli:v2.10.2@sha256:93ea80c999baa0638323fda24a74780ec74ae28c2866f8a1c8dfb39d0466122f AS flux
 FROM docker.io/orhunp/git-cliff:2.14.2@sha256:1e696a381a1b0366bb6ccbb6bd4e50e73473fda88eab3a757b95e0d0d66c9531 AS git-cliff
 
