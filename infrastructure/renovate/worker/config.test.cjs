@@ -39,6 +39,7 @@ test("every invocation recomputes live rules and preserves commands and credenti
   assert.equal(first.gitAuthor, "renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>");
   for (const command of [
     "python3 /opt/renovate/sync-source.py",
+    "python3 /opt/renovate/sync-source.py operator",
     "bash .ci/renovate-dotnet-locks.sh",
     "nixos/packages/update-claude-code.sh 1.2.3",
     "nixos/packages/update-t3code.sh 1.2.3",

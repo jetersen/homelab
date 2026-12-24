@@ -12,6 +12,15 @@ RULES = json.loads(Path(__file__).with_name("pr-checks.json").read_text())
 
 
 class PrChecksTests(unittest.TestCase):
+    def test_operator_build_required_for_either_release_pin_and_patch(self):
+        for path in [
+            "kubernetes/apps/renovate/app/source.yaml",
+            "infrastructure/renovate/operator/Dockerfile",
+            "infrastructure/renovate/operator/pending-events.patch",
+            "infrastructure/renovate/worker/sync-source.py",
+        ]:
+            self.assertTrue(checks.select_checks([path], RULES)["operator"], path)
+
     def test_cluster_route_changes_validate_dns(self):
         path = "kubernetes/apps/renovate/app/httproute.yaml"
         self.assertTrue(checks.select_checks([path], RULES)["dns"])

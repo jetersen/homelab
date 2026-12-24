@@ -46,6 +46,13 @@
     ".editorconfig",
     ".forgejo/workflows/check-style-python.yaml"
   ],
+  "operator": [
+    ".ci/setup-podman.sh",
+    ".forgejo/workflows/check-renovate-operator.yaml",
+    "infrastructure/renovate/operator/**",
+    "infrastructure/renovate/worker/sync-source.py",
+    "kubernetes/apps/renovate/app/source.yaml"
+  ],
   "upgrade_policy": [
     ".ci/setup-podman.sh",
     "infrastructure/renovate/**",

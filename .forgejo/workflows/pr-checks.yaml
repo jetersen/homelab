@@ -15,6 +15,7 @@ jobs:
       dnscontrol: ${{ steps.select.outputs.dnscontrol }}
       javascript: ${{ steps.select.outputs.javascript }}
       python: ${{ steps.select.outputs.python }}
+      operator: ${{ steps.select.outputs.operator }}
       upgrade_policy: ${{ steps.select.outputs.upgrade_policy }}
       dns: ${{ steps.select.outputs.dns }}
       truenas: ${{ steps.select.outputs.truenas }}
@@ -132,6 +133,26 @@ jobs:
     concurrency:
       group: code-style-python-${{ forgejo.ref }}
       cancel-in-progress: true
+  operator:
+    runs-on: runner-rocket
+    timeout-minutes: 30
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - run: python3 infrastructure/renovate/worker/sync-source.py operator --check
+      - run: bash .ci/setup-podman.sh
+        if: forgejo.event_name == 'pull_request'
+      - name: Apply the operator patch, run Go tests and build the candidate image
+        if: forgejo.event_name == 'pull_request'
+        run: |
+          image="renovate-operator:validate-${GITHUB_SHA}-${GITHUB_RUN_ID}"
+          trap 'podman-remote image rm "$image" > /dev/null 2>&1 || true' EXIT
+          podman-remote build --format oci --ignorefile infrastructure/renovate/operator/Dockerfile.dockerignore -f infrastructure/renovate/operator/Dockerfile -t "$image" .
+    if: ${{ needs.changes.outputs.operator == 'true' }}
+    name: Renovate operator
+    needs:
+      - changes
   upgrade_policy:
     runs-on: runner-rocket
     timeout-minutes: 20
@@ -232,6 +253,7 @@ jobs:
       - dnscontrol
       - javascript
       - python
+      - operator
       - upgrade_policy
       - dns
       - truenas

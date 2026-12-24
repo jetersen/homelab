@@ -1,32 +1,40 @@
---- a/src/webhook/forgejo.go
-+++ b/src/webhook/forgejo.go
-@@ -40,2 +40,3 @@
--	Ref   string `json:"ref"`
--	After string `json:"after"`
-+	Ref     string `json:"ref"`
-+	After   string `json:"after"`
-+	Deleted bool   `json:"deleted"`
-@@ -88 +89,4 @@
--		return pushEvent(project, payload.Ref, payload.Repository.DefaultBranch, isZeroSHA(payload.After))
-+		if payload.After == "" && payload.Repository.DefaultBranch != "" {
-+			return unsupportedEvent(project, "missing push SHA")
+--- a/src/api/v1alpha1/renovateproject_types.go
++++ b/src/api/v1alpha1/renovateproject_types.go
+@@ -187,3 +187,6 @@
+ 	}
+ 	return out
+ }
++
++// MergeRebasePriority reserves the queue slot above webhook (1) and UI (2).
++const MergeRebasePriority int32 = 3
+--- a/src/internal/renovate/executor.go
++++ b/src/internal/renovate/executor.go
+@@ -22,6 +22,7 @@
+ 	"renovate-operator/internal/utils"
+ 
+ 	"github.com/go-logr/logr"
++	v1 "k8s.io/api/core/v1"
+ 	"go.opentelemetry.io/otel"
+ 	"go.opentelemetry.io/otel/attribute"
+ 	"go.opentelemetry.io/otel/codes"
+@@ -461,6 +462,11 @@
+ 			withExecutionOptions(project.ExecutionOptions),
+ 		)
+ 
++		if project.Priority == api.MergeRebasePriority {
++			worker := &k8sJob.Spec.Template.Spec.Containers[0]
++			worker.Env = append(worker.Env, v1.EnvVar{Name: "MERGE_REBASE_ONLY", Value: "true"})
 +		}
-+		return pushEvent(project, payload.Ref, payload.Repository.DefaultBranch, payload.Deleted || isZeroSHA(payload.After))
---- a/src/webhook/trigger.go
-+++ b/src/webhook/trigger.go
-@@ -230 +230,5 @@
--	s.logger.Info("received webhook event", "provider", provider, "event", ev.event.String(), "repository", ev.project, "priority", 1)
-+	priority := int32(1)
-+	if ev.event.pullRequest == api.PullRequestMerged {
-+		priority = api.MergeRebasePriority
-+	}
-+	s.logger.Info("received webhook event", "provider", provider, "event", ev.event.String(), "repository", ev.project, "priority", priority)
-@@ -233 +237 @@
--		Priority: 1,
-+		Priority: priority,
++
+ 		var renovateProject api.RenovateProject
+ 		if err := e.client.Get(ctx, client.ObjectKey{
+ 			Name:      utils.RenovateProjectCRDName(renovateJob.Name, project.Name),
 --- a/src/internal/utils/projectStatus.go
 +++ b/src/internal/utils/projectStatus.go
-@@ -10,0 +11,11 @@
+@@ -8,6 +8,17 @@
+ )
+ 
+ func GetUpdateStatusForProject(projectStatus *api.RenovateProjectState, desiredStatus *types.RenovateStatusUpdate) *api.RenovateProjectState {
 +	// Priority persists across pending follow-ups. A full scan always wins
 +	// when both kinds of request arrive before dispatch.
 +	if desiredStatus.Status == api.JobStatusScheduled {
@@ -38,19 +46,51 @@
 +			projectStatus.Priority = 0
 +		}
 +	}
---- a/src/internal/renovate/executor.go
-+++ b/src/internal/renovate/executor.go
-@@ -24,0 +25 @@
-+	v1 "k8s.io/api/core/v1"
-@@ -463,0 +465,5 @@
-+		if project.Priority == api.MergeRebasePriority {
-+			worker := &k8sJob.Spec.Template.Spec.Containers[0]
-+			worker.Env = append(worker.Env, v1.EnvVar{Name: "MERGE_REBASE_ONLY", Value: "true"})
+ 	switch desiredStatus.Status {
+ 	case api.JobStatusScheduled:
+ 		return validateProjectStatusScheduled(projectStatus, desiredStatus)
+--- a/src/webhook/forgejo.go
++++ b/src/webhook/forgejo.go
+@@ -37,8 +37,9 @@
+ 	Repository  ForgejoRepository   `json:"repository"`
+ 	// Ref and After are set on push events; After is all zeros when the
+ 	// push deleted the branch.
+-	Ref   string `json:"ref"`
+-	After string `json:"after"`
++	Ref     string `json:"ref"`
++	After   string `json:"after"`
++	Deleted bool   `json:"deleted"`
+ }
+ 
+ type ForgejoPullRequest struct {
+@@ -85,7 +86,10 @@
+ 	project := payload.Repository.FullName
+ 	switch event {
+ 	case "push":
+-		return pushEvent(project, payload.Ref, payload.Repository.DefaultBranch, isZeroSHA(payload.After))
++		if payload.After == "" && payload.Repository.DefaultBranch != "" {
++			return unsupportedEvent(project, "missing push SHA")
 +		}
-+
---- a/src/api/v1alpha1/renovateproject_types.go
-+++ b/src/api/v1alpha1/renovateproject_types.go
-@@ -189,0 +190,3 @@
-+
-+// MergeRebasePriority reserves the queue slot above webhook (1) and UI (2).
-+const MergeRebasePriority int32 = 3
++		return pushEvent(project, payload.Ref, payload.Repository.DefaultBranch, payload.Deleted || isZeroSHA(payload.After))
+ 
+ 	case "issues":
+ 		if payload.Action != "edited" {
+--- a/src/webhook/trigger.go
++++ b/src/webhook/trigger.go
+@@ -227,10 +227,14 @@
+ 		return
+ 	}
+ 
+-	s.logger.Info("received webhook event", "provider", provider, "event", ev.event.String(), "repository", ev.project, "priority", 1)
++	priority := int32(1)
++	if ev.event.pullRequest == api.PullRequestMerged {
++		priority = api.MergeRebasePriority
++	}
++	s.logger.Info("received webhook event", "provider", provider, "event", ev.event.String(), "repository", ev.project, "priority", priority)
+ 	err = s.manager.UpdateProjectStatus(ctx, ev.project, jobId, &types.RenovateStatusUpdate{
+ 		Status:   api.JobStatusScheduled,
+-		Priority: 1,
++		Priority: priority,
+ 	})
+ 	if s.handleUpdateProjectStatusError(w, err, ev.project, jobId.Name, jobId.Namespace) {
+ 		metricStore.IncWebhookRequest(ctx, provider, "rejected")

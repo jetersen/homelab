@@ -53,11 +53,15 @@ bounded retries while Forgejo calculates mergeability. Its tests reject rebase
 fallback and review-only updates. An explicit behind-base policy also forces a
 regenerated commit when only history changed; equal trees still cannot fast-forward
 across divergent commits.
-Scheduled and manual scans can open worker update PRs directly. The worker's
+Scheduled and manual scans can open worker and operator update PRs directly. The worker's
 post-upgrade command synchronizes the release archive, checksum and version
 check with the Docker base. The required PR check builds the patched worker and tests the
-compatibility policy against that exact source before automerge. Operator updates
-still require dashboard approval. Rebuild generated imports through the
+compatibility policy against that exact source before automerge. The operator rule groups
+the upstream chart and image. Its [sync command](worker/sync-source.py) pins
+the release archive and compiled version to the image tag. The required
+[operator check](../../.forgejo/workflows/check-renovate-operator.yaml) rejects
+mismatched releases and builds the image, applying the patch without fuzz
+and running the Go tests before automerge. Rebuild generated imports through the
 upstream generator.
 Worker publication tests rule merging against its bundled Renovate source before
 pushing the image.

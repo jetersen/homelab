@@ -4,7 +4,7 @@ WORKDIR /source
 ADD --checksum=sha256:3b1d55499839b176c597133a9d3766f0081f2f04123ad808595d932411553d3a https://api.github.com/repos/mogenius/renovate-operator/tarball/7.2.0 /tmp/operator.tar.gz
 RUN tar -xzf /tmp/operator.tar.gz --strip-components=1
 COPY infrastructure/renovate/operator/pending-events.patch /tmp/pending-events.patch
-RUN patch -p1 < /tmp/pending-events.patch
+RUN patch --batch --forward --fuzz=0 -p1 < /tmp/pending-events.patch
 COPY infrastructure/renovate/operator/pending_events_test.go src/internal/utils/pending_events_test.go
 COPY infrastructure/renovate/operator/forgejo_push_test.go src/webhook/forgejo_push_test.go
 WORKDIR /source/src

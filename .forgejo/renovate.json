@@ -57,17 +57,24 @@
   ],
   "packageRules": [
     {
-      "description": "Review the patched operator together with its pinned released source",
+      "description": "Automerge matching operator chart and image after the patched build passes",
       "matchFileNames": [
-        "infrastructure/renovate/**",
+        "infrastructure/renovate/operator/Dockerfile",
         "kubernetes/apps/renovate/app/source.yaml"
       ],
       "matchPackageNames": [
         "ghcr.io/mogenius/helm-charts/renovate-operator",
         "ghcr.io/mogenius/renovate-operator"
       ],
-      "dependencyDashboardApproval": true,
-      "automerge": false
+      "groupName": "Renovate operator",
+      "separateMajorMinor": false,
+      "dependencyDashboardApproval": false,
+      "automerge": true,
+      "postUpgradeTasks": {
+        "commands": ["python3 /opt/renovate/sync-source.py operator"],
+        "fileFilters": ["infrastructure/renovate/operator/Dockerfile"],
+        "executionMode": "branch"
+      }
     },
     {
       "description": "Automerge worker updates with matching source pins after required checks",
