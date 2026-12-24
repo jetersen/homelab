@@ -3,8 +3,7 @@ kind: RenovateJob
 metadata:
   name: forgejo
 spec:
-  # Scan daily inside the shared branch-maintenance window. Manual retries still
-  # arrive through webhooks; routine events cannot rebase PRs outside the window.
+  # The operator schedules routine scans. Explicit requests can run at any time.
   schedule: '17 6 * * *'
   suspend: false
   image: forgejo.jetersen.dev/jetersen/homelab/renovate-worker:0.3.1@sha256:652ba82f99b2e8ff1d5c91a8d7fd0dff6df20d95118e50c1fdc043256558dbae

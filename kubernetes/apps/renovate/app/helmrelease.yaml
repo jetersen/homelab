@@ -29,9 +29,9 @@ spec:
       forwardCacheToJobs: false
     webhook:
       triggerOnEvent:
-        pullRequest: [edited, merged, closed, reopened]
-        issues: [edited, closed]
-        push: [defaultBranch]
+        pullRequest: [edited]
+        issues: [edited]
+        push: []
       enabled: true
       baseUrl: https://renovate-webhook.jetersen.dev
     resources:
