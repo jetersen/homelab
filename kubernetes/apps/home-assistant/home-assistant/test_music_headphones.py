@@ -100,8 +100,11 @@ class HeadphoneTests(unittest.IsolatedAsyncioTestCase):
                 if call.data["topic"] == "rocket/audio/music/launch":
                     self.hass.states.async_set(ROCKET, "idle")
                     self.hass.loop.call_later(
-                        0.02, self.hass.states.async_set,
-                        ROCKET, "idle", {"volume_level": 0.3, "is_volume_muted": False},
+                        0.02,
+                        self.hass.states.async_set,
+                        ROCKET,
+                        "idle",
+                        {"volume_level": 0.3, "is_volume_muted": False},
                     )
                     self.hass.states.async_set("binary_sensor.music_headphones_playback", "off")
                     return
