@@ -6,7 +6,7 @@ COPY infrastructure/dns/compat/*.go ./compat/
 COPY infrastructure/dns/install.sh ./install.sh
 RUN cd compat && go test ./... && cd .. && bash install.sh /out
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS dotnet
+FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:5545bf4f5f5188257bfb050ddc66001bb2307f92d198d637108ffd9e397ec644 AS dotnet
 
 FROM docker.io/pulumi/pulumi-base:3.282.0@sha256:faf6d565d75e9aa8c95f67994b01b1760e1e5a7482a3bf84a983067d525ad012 AS pulumi
 FROM ghcr.io/fluxcd/flux-cli:v2.10.2@sha256:93ea80c999baa0638323fda24a74780ec74ae28c2866f8a1c8dfb39d0466122f AS flux
