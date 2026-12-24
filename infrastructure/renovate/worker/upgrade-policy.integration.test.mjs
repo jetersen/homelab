@@ -113,3 +113,33 @@ test("compatibility gates preserve repository automerge policy in Renovate", {
     });
   }
 });
+
+test("merge follow-ups leave the full dependency dashboard untouched", {
+  skip: !process.env.RENOVATE_SOURCE_PATH,
+}, async () => {
+  const source = pathToFileURL(`${resolve(process.env.RENOVATE_SOURCE_PATH)}/`);
+  const { ensureDependencyDashboard } = await import(
+    new URL("lib/workers/repository/dependency-dashboard.ts", source)
+  );
+  const config = new Proxy(
+    {},
+    {
+      get() {
+        throw new Error("dashboard processing started");
+      },
+    },
+  );
+  const previous = process.env.MERGE_REBASE_ONLY;
+  try {
+    process.env.MERGE_REBASE_ONLY = "true";
+    await ensureDependencyDashboard(config, []);
+    delete process.env.MERGE_REBASE_ONLY;
+    await assert.rejects(ensureDependencyDashboard(config, []), /dashboard processing started/);
+  } finally {
+    if (previous === undefined) {
+      delete process.env.MERGE_REBASE_ONLY;
+    } else {
+      process.env.MERGE_REBASE_ONLY = previous;
+    }
+  }
+});

@@ -12,6 +12,8 @@ PRs and the Dependency Dashboard also request a full scan. Pushes are ignored.
 A merged PR queues a follow-up that processes only stale branches with open PRs.
 Renovate can refresh dependencies in those PRs during regeneration. The Forgejo
 adapter blocks PR creation during this run.
+Merge follow-ups leave the dashboard from the last full scan intact. Skipped
+updates do not count as approval requests.
 
 The operator reserves priority 3 for merge follow-ups, including merges during
 a running scan. A queued full scan takes precedence. The executor passes

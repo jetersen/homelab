@@ -65,7 +65,7 @@
    );
 +  if (await skipMergeBranch(config, scm, branchExists, branchPr)) {
 +    logger.debug('Merge follow-up skipped branch without a stale open PR');
-+    return { branchExists, result: 'needs-approval' };
++    return { branchExists, result: 'no-work' };
 +  }
    logger.debug(`branchExists=${branchExists}`);
    logger.debug(`dependencyDashboardCheck=${dependencyDashboardCheck!}`);
@@ -82,3 +82,14 @@
 -        commitSha &&
          platformPrOptions.usePlatformAutomerge &&
          platform.reattemptPlatformAutomerge
+--- a/lib/workers/repository/dependency-dashboard.ts
++++ b/lib/workers/repository/dependency-dashboard.ts
+@@ -391,4 +391,8 @@
+ ): Promise<void> {
+   logger.debug('ensureDependencyDashboard()');
++  if (process.env.MERGE_REBASE_ONLY === 'true') {
++    logger.debug('Merge follow-up preserves the last full dependency dashboard');
++    return;
++  }
+   if (config.mode === 'silent') {
+     logger.debug(
