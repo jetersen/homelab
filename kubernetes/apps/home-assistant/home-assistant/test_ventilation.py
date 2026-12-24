@@ -27,6 +27,7 @@ class VentilationTests(unittest.IsolatedAsyncioTestCase):
         self.hass = HomeAssistant(self.directory.name)
         loader.async_setup(self.hass)
         self.commands = []
+        self.manual_starts = []
         self.dropped_commands = 0
 
         async def switch(service):
@@ -38,6 +39,27 @@ class VentilationTests(unittest.IsolatedAsyncioTestCase):
 
         self.hass.services.async_register("switch", "turn_on", switch)
         self.hass.services.async_register("switch", "turn_off", switch)
+        add_hour = Script(
+            self.hass,
+            cv.SCRIPT_SCHEMA(PACKAGE["script"]["ventilation_fan_add_hour"]["sequence"]),
+            "Fan +1 hour regression",
+            "script",
+        )
+
+        async def select_option(service):
+            self.hass.states.async_set(MODE, service.data["option"])
+
+        async def timer_start(service):
+            self.manual_starts.append(service.data["duration"])
+            self.hass.states.async_set(TIMER, "active")
+
+        async def script_turn_on(service):
+            self.assertEqual(service.data["entity_id"], ["script.ventilation_fan_add_hour"])
+            await add_hour.async_run(context=Context())
+
+        self.hass.services.async_register("input_select", "select_option", select_option)
+        self.hass.services.async_register("timer", "start", timer_start)
+        self.hass.services.async_register("script", "turn_on", script_turn_on)
         for entity, state in {
             FAN: "off",
             HUMIDITY: "off",
@@ -80,8 +102,15 @@ class VentilationTests(unittest.IsolatedAsyncioTestCase):
         self.directory.cleanup()
 
     async def change(self, entity, state, attributes=None):
+        previous = self.hass.states.get(entity)
         self.hass.states.async_set(entity, state, attributes)
-        await self.controller.async_run({"trigger": {"id": "state"}}, context=Context())
+        current = self.hass.states.get(entity)
+        trigger = {
+            "id": "switch_state" if entity == FAN else "state",
+            "from_state": previous,
+            "to_state": current,
+        }
+        await self.controller.async_run({"trigger": trigger}, context=Context())
 
     def assert_fan(self, state, reason):
         self.assertEqual(self.hass.states.get(FAN).state, state)
@@ -202,6 +231,43 @@ class VentilationTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(asyncio.CancelledError):
             await pending
         self.assert_fan("on", "Bathroom humidity / run-on")
+        self.assertEqual(self.commands, [])
+
+    async def test_manual_switch_on_in_auto_starts_one_hour_run(self):
+        await self.change(FAN, "on")
+        self.assert_fan("on", "Timed manual run")
+        self.assertEqual(self.manual_starts, [3600])
+        self.assertEqual(self.commands, [])
+        await self.change(TIMER, "idle", {"last_transition": "finished"})
+        self.assert_fan("off", "Off")
+        self.assertEqual(self.commands, ["turn_off"])
+
+    async def test_manual_switch_on_in_always_off_stays_off(self):
+        await self.change(MODE, "Always off")
+        await self.change(FAN, "on")
+        self.assert_fan("off", "Off")
+        self.assertEqual(self.manual_starts, [])
+        self.assertEqual(self.commands, ["turn_off"])
+
+    async def test_switch_unavailable_recovery_does_not_start_manual_run(self):
+        self.hass.states.async_set(FAN, "unavailable")
+        await self.change(FAN, "on")
+        self.assert_fan("off", "Off")
+        self.assertEqual(self.manual_starts, [])
+        self.assertEqual(self.commands, ["turn_off"])
+
+    async def test_switch_attribute_update_while_on_does_not_start_manual_run(self):
+        self.hass.states.async_set(FAN, "on")
+        await self.change(FAN, "on", {"linkquality": 100})
+        self.assert_fan("off", "Off")
+        self.assertEqual(self.manual_starts, [])
+        self.assertEqual(self.commands, ["turn_off"])
+
+    async def test_switch_on_with_existing_demand_does_not_start_manual_run(self):
+        self.hass.states.async_set(HUMIDITY, "on")
+        await self.change(FAN, "on")
+        self.assert_fan("on", "Bathroom humidity / run-on")
+        self.assertEqual(self.manual_starts, [])
         self.assertEqual(self.commands, [])
 
     async def test_retry_keeps_unavailable_demand_guard(self):

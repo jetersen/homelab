@@ -221,8 +221,11 @@ automation:
           - input_boolean.co2_ventilation_demand
           - input_boolean.humidity_ventilation_demand
           - timer.ventilation_fan_manual_run
-          - switch.utility_fan_plug
         to: null
+      - trigger: state
+        entity_id: switch.utility_fan_plug
+        to: null
+        id: switch_state
       - trigger: homeassistant
         event: start
         id: startup
@@ -246,12 +249,34 @@ automation:
                 (is_state('input_boolean.humidity_ventilation_demand', 'on') or
                  is_state('input_boolean.co2_ventilation_demand', 'on') or
                  is_state('timer.ventilation_fan_manual_run', 'active'))) }}
-      - condition: template
-        value_template: >-
-          {{ is_state('switch.utility_fan_plug', 'off' if fan_required else 'on') }}
-      - action: "{{ 'switch.turn_on' if fan_required else 'switch.turn_off' }}"
-        target:
-          entity_id: switch.utility_fan_plug
+          manual_switch_on: >-
+            {{ not fan_required and
+               is_state('input_select.ventilation_fan_mode', 'Auto') and
+               trigger is defined and
+               trigger.id is defined and
+               trigger.id == 'switch_state' and
+               trigger.from_state is defined and
+               trigger.from_state is not none and
+               trigger.to_state is defined and
+               trigger.to_state is not none and
+               trigger.from_state.state == 'off' and
+               trigger.to_state.state == 'on' }}
+      - choose:
+          - alias: Treat a manual plug turn-on in Auto mode as Fan +1 hour
+            conditions:
+              - condition: template
+                value_template: "{{ manual_switch_on }}"
+            sequence:
+              - action: script.turn_on
+                target:
+                  entity_id: script.ventilation_fan_add_hour
+        default:
+          - condition: template
+            value_template: >-
+              {{ is_state('switch.utility_fan_plug', 'off' if fan_required else 'on') }}
+          - action: "{{ 'switch.turn_on' if fan_required else 'switch.turn_off' }}"
+            target:
+              entity_id: switch.utility_fan_plug
   - id: ventilation_fan_retry
     alias: Ventilation fan retry
     description: Retry a missed shutoff only while the fan is on without a known demand.

@@ -31,8 +31,10 @@ bypass disabled and no physical fan in its targets. The upstream blueprint retai
 its humidity thresholds, safeguard, and run-on delays. It continues tracking humidity
 during manual and CO2 ventilation; those demands do not restart its cycle.
 
-Only the controller should operate the physical fan. See the package for demand
-handling, entity mappings, thresholds, timers, and safety limits.
+Only the controller should operate the physical fan. Turning the physical fan plug
+from `off` to `on` in `Auto` mode without active demand starts `Fan +1 hour`
+instead of shutting the fan off. See the package for demand handling, entity
+mappings, thresholds, timers, and safety limits.
 When the fan is on without a known demand, a cancellable one-minute delay retries
 the controller until the reason changes. Unavailable demand helpers still block
 automatic shutoff.
