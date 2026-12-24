@@ -13,7 +13,7 @@ spec:
     image:
       registry: forgejo.jetersen.dev
       repository: jetersen/homelab/renovate-operator
-      tag: 0.3.0@sha256:7b8b9b3a93aa190109667565a011cf072fc6ba4361bd1bf143dfddc6d51800b8
+      tag: 0.4.0@sha256:952f797eb449ed3c29a3d428fc23e2182bac0d77a0e75ec7f9517f776acd15eb
     rbac:
       ownNamespaceOnly: true
     policy:
