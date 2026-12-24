@@ -499,7 +499,9 @@ async function preset(name) {
 }
 
 test("Forgejo leaves automerge, release age and scheduling to its consumers", async () => {
-  const shared = JSON.parse(await readFile(new URL("../.renovate/forgejo.json", import.meta.url), "utf8"));
+  const shared = JSON.parse(
+    await readFile(new URL("../.renovate/forgejo.json", import.meta.url), "utf8"),
+  );
   for (const key of ["automerge", "minimumReleaseAge", "schedule", "automergeSchedule"]) {
     assert.equal(shared[key], undefined, key);
   }
@@ -512,15 +514,21 @@ test("homelab retains the age delay and scopes missing timestamp exceptions", as
   assert.equal(policy.minimumReleaseAge, "3 days");
   assert.equal(policy.minimumReleaseAgeBehaviour, "timestamp-required");
   const exceptions = policy.packageRules.filter((rule) => rule.minimumReleaseAgeBehaviour);
-  assert.deepEqual(structuredClone(exceptions).map(({ description, ...rule }) => rule), [
-    { matchDatasources: ["docker"], minimumReleaseAgeBehaviour: "timestamp-optional" },
-    { matchUpdateTypes: ["digest", "pinDigest"], minimumReleaseAgeBehaviour: "timestamp-optional" },
-    {
-      matchDatasources: ["custom.truenas-app"],
-      minimumReleaseAgeBehaviour: "timestamp-optional",
-      automerge: false,
-    },
-  ]);
+  assert.deepEqual(
+    structuredClone(exceptions).map(({ description, ...rule }) => rule),
+    [
+      { matchDatasources: ["docker"], minimumReleaseAgeBehaviour: "timestamp-optional" },
+      {
+        matchUpdateTypes: ["digest", "pinDigest"],
+        minimumReleaseAgeBehaviour: "timestamp-optional",
+      },
+      {
+        matchDatasources: ["custom.truenas-app"],
+        minimumReleaseAgeBehaviour: "timestamp-optional",
+        automerge: false,
+      },
+    ],
+  );
 });
 
 test("Flux grouping covers charts and distribution while minor distribution updates require review", async () => {
