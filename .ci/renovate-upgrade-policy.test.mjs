@@ -492,11 +492,38 @@ test("operator proposals retain the running Flux minor and reject unverified rel
   }
 });
 
+async function preset(name) {
+  return runInNewContext(
+    `(${await readFile(new URL(`../.renovate/${name}.json5`, import.meta.url), "utf8")})`,
+  );
+}
+
+test("Forgejo leaves automerge, release age and scheduling to its consumers", async () => {
+  const shared = JSON.parse(await readFile(new URL("../.renovate/forgejo.json", import.meta.url), "utf8"));
+  for (const key of ["automerge", "minimumReleaseAge", "schedule", "automergeSchedule"]) {
+    assert.equal(shared[key], undefined, key);
+  }
+  assert.equal(shared.automergeStrategy, "auto");
+  assert.equal(shared.rebaseWhen, "behind-base-branch");
+});
+
+test("homelab retains the age delay and scopes missing timestamp exceptions", async () => {
+  const policy = await preset("autoMerge");
+  assert.equal(policy.minimumReleaseAge, "3 days");
+  assert.equal(policy.minimumReleaseAgeBehaviour, "timestamp-required");
+  const exceptions = policy.packageRules.filter((rule) => rule.minimumReleaseAgeBehaviour);
+  assert.deepEqual(structuredClone(exceptions).map(({ description, ...rule }) => rule), [
+    { matchDatasources: ["docker"], minimumReleaseAgeBehaviour: "timestamp-optional" },
+    { matchUpdateTypes: ["digest", "pinDigest"], minimumReleaseAgeBehaviour: "timestamp-optional" },
+    {
+      matchDatasources: ["custom.truenas-app"],
+      minimumReleaseAgeBehaviour: "timestamp-optional",
+      automerge: false,
+    },
+  ]);
+});
+
 test("Flux grouping covers charts and distribution while minor distribution updates require review", async () => {
-  const preset = async (name) =>
-    runInNewContext(
-      `(${await readFile(new URL(`../.renovate/${name}.json5`, import.meta.url), "utf8")})`,
-    );
   const groups = await preset("groups");
   const group = groups.packageRules.find((rule) => rule.groupName === "Flux");
   for (const packageName of [
