@@ -6,7 +6,7 @@ spec:
   # The operator schedules routine scans. Explicit requests can run at any time.
   schedule: '17 6 * * *'
   suspend: false
-  image: forgejo.jetersen.dev/jetersen/homelab/renovate-worker:0.7.0@sha256:a0b4748aa35505ee6cc010511c5feef69553e7bc9287c7d8ce426fd9ab8ec764
+  image: forgejo.jetersen.dev/jetersen/homelab/renovate-worker:0.9.0@sha256:d21ad0ea3b04414a4e56e3b604e2f15d4c4a96c77f64b7f8e9fa584e982f8709
   provider:
     name: forgejo
     endpoint: https://forgejo.jetersen.dev/api/v1
