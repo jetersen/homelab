@@ -1,14 +1,14 @@
-FROM ghcr.io/renovatebot/renovate:45.57.0@sha256:bd340e80c21aa82141ee3d6c5514ab161cb373caa92e38dde32cf4268a26a392
+FROM ghcr.io/renovatebot/renovate:45.57.3@sha256:d45927a3c39596a607d78a758bbf3aaa65689d1e7f9da6dd7782e3361c320cf9
 USER root
 RUN apt-get update && apt-get install --no-install-recommends -y nix-bin patch python3 \
     && rm -rf /var/lib/apt/lists/* \
     && mkdir -p /nix/store /nix/var/nix /etc/nix /cache \
     && printf 'build-users-group =\nsandbox = false\n' > /etc/nix/nix.conf \
     && chown -R 12021:12021 /nix /cache
-ADD --checksum=sha256:176f71b4ef51f76722fa3cd313e630dae0745ef509f498a04235b770269ffd51 https://api.github.com/repos/renovatebot/renovate/tarball/45.57.0 /tmp/renovate-source.tar.gz
+ADD --checksum=sha256:92ece24ec68c2d3cb1a5a0adac3193a55e80e67a52b404e78264b8ed0671d976 https://api.github.com/repos/renovatebot/renovate/tarball/45.57.3 /tmp/renovate-source.tar.gz
 RUN mkdir /tmp/renovate-source \
     && tar -xzf /tmp/renovate-source.tar.gz --strip-components=1 -C /tmp/renovate-source \
-    && test "$(node -p 'require("/usr/local/renovate/package.json").version')" = 45.57.0 \
+    && test "$(node -p 'require("/usr/local/renovate/package.json").version')" = 45.57.3 \
     && cp -a /tmp/renovate-source/lib /tmp/renovate-source/data /usr/local/renovate/ \
     && cp -a /tmp/renovate-source/tools/. /usr/local/renovate/tools/ \
     && rm -rf /tmp/renovate-source /tmp/renovate-source.tar.gz
