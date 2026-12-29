@@ -76,6 +76,36 @@
       }
     },
     {
+      "description": "Manage DNS compatibility miekg/dns lockstep with DNSControl",
+      "matchManagers": ["gomod"],
+      "matchFileNames": ["infrastructure/dns/compat/go.mod"],
+      "matchDepNames": ["codeberg.org/miekg/dns"],
+      "enabled": false
+    },
+    {
+      "description": "Keep DNS compatibility replace directives synced from DNSControl",
+      "matchManagers": ["gomod"],
+      "matchFileNames": ["infrastructure/dns/compat/go.mod"],
+      "matchDepTypes": ["replace"],
+      "enabled": false
+    },
+    {
+      "description": "Sync DNSControl replace directives and miekg/dns version into compat/go.mod",
+      "matchManagers": ["gomod"],
+      "matchFileNames": ["infrastructure/dns/compat/go.mod"],
+      "matchDepNames": ["github.com/DNSControl/dnscontrol/v5"],
+      "postUpgradeTasks": {
+        "commands": [
+          "bash .ci/renovate-dnscontrol-compat.sh"
+        ],
+        "fileFilters": [
+          "infrastructure/dns/compat/go.mod",
+          "infrastructure/dns/compat/go.sum"
+        ],
+        "executionMode": "branch"
+      }
+    },
+    {
       "description": "Restore NuGet locks with the verified local TrueNAS SDK feed",
       "matchManagers": [
         "nuget"

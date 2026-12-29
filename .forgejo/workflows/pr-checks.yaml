@@ -84,6 +84,8 @@ jobs:
       - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - name: Check DNSControl replace directives
+        run: python3 infrastructure/dns/sync-compat-deps.py --check
       - uses: ./.ci/actions/check-go
         with:
           directory: infrastructure/dns/compat
@@ -126,6 +128,8 @@ jobs:
       - run: npm run check:python
       - run: python3 -m unittest discover -s .ci -p test_pr_checks.py
       - run: python3 -m unittest discover -s infrastructure/android-tv -p 'test_*.py'
+      - run: python3 -m unittest discover -s infrastructure/dns -p 'test_*.py'
+      - run: python3 -m unittest discover -s infrastructure/truenas -p 'test_*.py'
     if: ${{ needs.changes.outputs.python == 'true' }}
     name: Python
     needs:
@@ -226,6 +230,13 @@ jobs:
           python3 infrastructure/truenas/restore-provider.py
           dotnet restore infrastructure/truenas/Homelab.TrueNas.csproj --locked-mode
           dotnet build infrastructure/truenas/Homelab.TrueNas.csproj --no-restore
+      - name: Install provider plugins
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.PULUMI_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.PULUMI_STATE_SECRET_ACCESS_KEY }}
+          PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+        run: |
+          python3 infrastructure/truenas/restore-provider.py --plugins-only --stack homelab
       - name: Preview
         env:
           TRUENAS_HOST: ${{ vars.TRUENAS_HOST }}

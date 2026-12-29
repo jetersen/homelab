@@ -32,6 +32,10 @@ The compatibility build treats private record type 65281 as opaque data to avoid
 a collision between Technitium forwarders and AdGuard records. Preserve
 forwarders and validate both internal zones when changing this build.
 `install.sh` reuses the runner's bundled binary when its fingerprint matches.
+Go ignores `replace` directives in dependency modules, so
+[sync-compat-deps.py](sync-compat-deps.py) keeps [compat/go.mod](compat/go.mod)
+aligned with DNSControl's `replace` directives and `codeberg.org/miekg/dns`
+version during upgrades.
 
 ## Deployment
 

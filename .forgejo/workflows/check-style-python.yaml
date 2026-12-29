@@ -18,3 +18,5 @@ jobs:
       - run: npm run check:python
       - run: python3 -m unittest discover -s .ci -p test_pr_checks.py
       - run: python3 -m unittest discover -s infrastructure/android-tv -p 'test_*.py'
+      - run: python3 -m unittest discover -s infrastructure/dns -p 'test_*.py'
+      - run: python3 -m unittest discover -s infrastructure/truenas -p 'test_*.py'
