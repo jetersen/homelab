@@ -31,6 +31,13 @@ jobs:
           python3 infrastructure/truenas/restore-provider.py
           dotnet restore infrastructure/truenas/Homelab.TrueNas.csproj --locked-mode
           dotnet build infrastructure/truenas/Homelab.TrueNas.csproj --no-restore
+      - name: Install provider plugins
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.PULUMI_STATE_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.PULUMI_STATE_SECRET_ACCESS_KEY }}
+          PULUMI_CONFIG_PASSPHRASE: ${{ secrets.PULUMI_CONFIG_PASSPHRASE }}
+        run: |
+          python3 infrastructure/truenas/restore-provider.py --plugins-only --stack homelab
       - name: Preview
         env:
           TRUENAS_HOST: ${{ vars.TRUENAS_HOST }}

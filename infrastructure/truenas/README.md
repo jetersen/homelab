@@ -32,10 +32,14 @@ the container cannot update the host's resolver configuration. Keep the LAN
 domain and add the tailnet suffix in the NAS's additional DNS search domains;
 that list replaces the resolver's default search domain.
 
-The [provider](https://github.com/jetersen/pulumi-truenas) is restored from a
-checksum-verified release asset, avoiding a GitHub Packages credential.
-[Renovate](../../.forgejo/renovate.json) tracks stable GitHub releases and
-opens SDK upgrade PRs for manual review. Its
+The [provider](https://github.com/jetersen/pulumi-truenas) SDK and resource
+plugin are restored from checksum-verified GitHub release assets, avoiding both
+a GitHub Packages credential and unauthenticated `api.github.com` plugin
+downloads. During previews and deploys,
+[`restore-provider.py`](restore-provider.py) installs both the SDK version from
+`Homelab.TrueNas.csproj` and any provider version still recorded in the Pulumi
+stack state for refresh. [Renovate](../../.forgejo/renovate.json) tracks stable
+GitHub releases and opens SDK upgrade PRs for manual review. Its
 [restore task](../../.ci/renovate-dotnet-locks.sh) runs
 [restore-provider.py](restore-provider.py) to populate the local feed before
 refreshing solution lockfiles. Review the package reference and lockfile
