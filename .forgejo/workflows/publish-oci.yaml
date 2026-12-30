@@ -8,7 +8,6 @@ on:
       - .ci/actions/setup-tool/**
       - infrastructure/forgejo/runner/Dockerfile
       - .forgejo/workflows/publish-oci.yaml
-      - .github/workflows/publish-oci.yaml
       - "!**/*.md"
       - "!kubernetes/talos/**"
       - "!**/test_*.py"

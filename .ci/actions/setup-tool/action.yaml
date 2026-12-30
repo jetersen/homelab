@@ -3,7 +3,7 @@ name: Set up runner tool
 description: Reuse the bundled tool or install the version pinned in the runner Dockerfile
 inputs:
   tool:
-    description: pulumi, flux, or git-cliff
+    description: flux or git-cliff
     required: true
 runs:
   using: composite
@@ -13,10 +13,6 @@ runs:
       env:
         TOOL: ${{ inputs.tool }}
       run: bash "$GITHUB_ACTION_PATH/check.sh"
-    - uses: https://github.com/pulumi/actions@0ce33695f880624d4f27bd6db25e680c7df4d551 # v7.2.0
-      if: inputs.tool == 'pulumi' && steps.bundled.outputs.installed != 'true'
-      with:
-        pulumi-version: ${{ steps.bundled.outputs.version }}
     - uses: https://github.com/fluxcd/flux2/action@efb8df68d7ecc2ad693d86f8472d27f6b65236ac # v2.10.2
       if: inputs.tool == 'flux' && steps.bundled.outputs.installed != 'true'
       with:

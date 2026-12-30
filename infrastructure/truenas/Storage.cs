@@ -33,25 +33,6 @@ static class Storage
             Quota = 100L * 1024 * 1024 * 1024,
         }, provider);
 
-        var nixCache = Dataset("nix-cache-dataset", new TrueNas.DatasetArgs
-        {
-            Name = "nvme/nix-cache",
-            Acltype = "posix",
-            Aclmode = "DISCARD",
-            Atime = "OFF",
-            Exec = "OFF",
-            Sync = "STANDARD",
-            Quota = 256L * 1024 * 1024 * 1024,
-        }, provider, Retiring(provider));
-
-        _ = new TrueNas.FilesystemPermissions("nix-cache-permissions", new TrueNas.FilesystemPermissionsArgs
-        {
-            Path = nixCache.Mountpoint,
-            Uid = 568,
-            Gid = 568,
-            Mode = "0755",
-        }, Retiring(provider));
-
         _ = Dataset("apps-dataset", new TrueNas.DatasetArgs
         {
             Name = "nvme/apps",
@@ -128,16 +109,6 @@ static class Storage
             Running = true,
         }, Retained(provider));
 
-        Share("nix-cache-nfs", new TrueNas.NfsShareArgs
-        {
-            Path = nixCache.Mountpoint,
-            Comment = "Forgejo Nix binary cache on Rocket",
-            Hosts = { "rocket.lan.jetersen.dev" },
-            MapallUser = "apps",
-            MapallGroup = "apps",
-            Securities = { "SYS" },
-        }, provider, Retiring(provider));
-
         Share("git-nfs", new TrueNas.NfsShareArgs
         {
             Path = "/mnt/nvme/git",
@@ -192,7 +163,7 @@ static class Storage
         }, provider);
     }
 
-    private static TrueNas.Dataset Dataset(string name, TrueNas.DatasetArgs args, TrueNas.Provider provider, CustomResourceOptions? options = null)
+    private static TrueNas.Dataset Dataset(string name, TrueNas.DatasetArgs args, TrueNas.Provider provider)
     {
         args.Type = "filesystem";
         args.Compression ??= "inherit";
@@ -205,15 +176,15 @@ static class Storage
         args.Readonly ??= "INHERIT";
         args.Snapdir ??= "INHERIT";
         args.Sync ??= "INHERIT";
-        return new TrueNas.Dataset(name, args, options ?? Retained(provider));
+        return new TrueNas.Dataset(name, args, Retained(provider));
     }
 
-    private static void Share(string name, TrueNas.NfsShareArgs args, TrueNas.Provider provider, CustomResourceOptions? options = null)
+    private static void Share(string name, TrueNas.NfsShareArgs args, TrueNas.Provider provider)
     {
         args.Enabled = true;
         args.Ro = false;
         args.ExposeSnapshots = false;
-        _ = new TrueNas.NfsShare(name, args, options ?? Retained(provider));
+        _ = new TrueNas.NfsShare(name, args, Retained(provider));
     }
 
     private static CustomResourceOptions Retained(TrueNas.Provider provider) => new()
@@ -221,12 +192,5 @@ static class Storage
         Provider = provider,
         Protect = true,
         RetainOnDelete = true,
-    };
-
-    private static CustomResourceOptions Retiring(TrueNas.Provider provider) => new()
-    {
-        Provider = provider,
-        Protect = false,
-        RetainOnDelete = false,
     };
 }

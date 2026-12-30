@@ -14,11 +14,9 @@ function check(t, tool, installed, pinned = "2.3.4") {
   mkdirSync(bin);
   symlinkSync("/usr/bin/awk", join(bin, "awk"));
   if (installed) {
-    const flag = tool === "pulumi" ? "version" : "--version";
-    const output = tool === "pulumi" ? `v${installed}` : `${tool} ${installed}`;
     writeFileSync(
       join(bin, tool),
-      `#!/bin/sh\n[ "$1" = "${flag}" ] || exit 1\nprintf '%s\\n' '${output}'\n`,
+      `#!/bin/sh\n[ "$1" = "--version" ] || exit 1\nprintf '%s\\n' '${tool} ${installed}'\n`,
       { mode: 0o755 },
     );
   }
@@ -35,7 +33,7 @@ function check(t, tool, installed, pinned = "2.3.4") {
   return { ...result, output: readFileSync(output, "utf8") };
 }
 
-for (const tool of ["pulumi", "flux", "git-cliff"]) {
+for (const tool of ["flux", "git-cliff"]) {
   test(`${tool}: reuse the exact bundled version`, (t) => {
     const result = check(t, tool, "2.3.4");
     assert.equal(result.status, 0, result.stderr);
@@ -51,7 +49,7 @@ for (const tool of ["pulumi", "flux", "git-cliff"]) {
 }
 
 test("reject unsupported tools and unpinned versions", (t) => {
-  for (const result of [check(t, "unknown"), check(t, "pulumi", undefined, "latest")]) {
+  for (const result of [check(t, "unknown"), check(t, "flux", undefined, "latest")]) {
     assert.notEqual(result.status, 0);
     assert.equal(result.output, "");
   }

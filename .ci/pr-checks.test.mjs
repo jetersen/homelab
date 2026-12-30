@@ -46,3 +46,13 @@ test("docs skip checks and gate changes run every check", () => {
   assert.equal(Object.values(selectChecks(["README.md"], RULES)).some(Boolean), false);
   assert.equal(Object.values(selectChecks([".ci/pr-checks.mjs"], RULES)).every(Boolean), true);
 });
+
+test("Pulumi setup action changes select only the TrueNAS check", () => {
+  const selected = selectChecks([".ci/actions/setup-pulumi/action.yaml"], RULES);
+  assert.deepEqual(
+    Object.entries(selected)
+      .filter(([, enabled]) => enabled)
+      .map(([name]) => name),
+    ["truenas"],
+  );
+});

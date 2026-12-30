@@ -639,3 +639,22 @@ test("Music Assistant deployment updates require a published private CI tag", as
     !config.customManagers.some((manager) => manager.depNameTemplate === "music-assistant/server"),
   );
 });
+
+test("Renovate tracks Pulumi CLI in setup-pulumi and uses cron schedules", async () => {
+  const config = JSON.parse(await readFile(".forgejo/renovate.json", "utf8"));
+  const manager = config.customManagers.find((entry) => entry.depNameTemplate === "pulumi/pulumi");
+  assert.ok(manager, "missing pulumi/pulumi custom manager");
+  const target = ".ci/actions/setup-pulumi/action.yaml";
+  assert.ok(
+    manager.managerFilePatterns.some((pattern) => new RegExp(pattern.slice(1, -1)).test(target)),
+    `managerFilePatterns did not match ${target}`,
+  );
+  const content = await readFile(target, "utf8");
+  const match = content.match(new RegExp(manager.matchStrings[0]));
+  assert.match(match?.groups?.currentValue ?? "", /^[0-9]+\.[0-9]+\.[0-9]+$/);
+  const schedules = (config.packageRules ?? []).flatMap((rule) => rule.schedule ?? []);
+  assert.ok(schedules.length > 0, "expected weekly schedule rules");
+  for (const entry of schedules) {
+    assert.match(entry, /^\* \S+ \S+ \S+ \S+$/, `expected 5-field cron schedule, got: ${entry}`);
+  }
+});

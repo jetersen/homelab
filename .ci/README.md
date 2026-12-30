@@ -1,7 +1,7 @@
 # CI
 
-Forgejo publishes workload images and deploys DNS and TrueNAS changes. Forgejo
-and GitHub both publish the Flux OCI artifact and run Go checks. See the
+Forgejo publishes the Flux OCI artifact and workload images, runs checks, and
+deploys DNS and TrueNAS changes. See the
 [Forgejo workflows](../.forgejo/workflows) for triggers and runner selection.
 
 Jobs use Forgejo secrets or short-lived Authorized Integration tokens directly.
@@ -36,9 +36,10 @@ and advances `main` only while its publication inputs match the branch head. Rem
 bundled during publication so Flux can build without network access. Helm charts
 and container images are fetched separately.
 
-Workload images publish only to Forgejo. Public packages allow anonymous pulls
-from the LAN and tailnet; GitHub-hosted runners cannot reach the registry. The
-Flux artifact also publishes to GHCR for bootstrap recovery.
+Workload images and the Flux OCI artifact publish only to Forgejo. Public
+packages allow anonymous pulls from the LAN and tailnet; cold bootstrap recovery
+can push the Flux artifact directly from a local checkout with
+`flux push artifact`.
 
 `backup-helper`, `renovate-operator`, `renovate-worker`, and `runner-job` have
 independent SemVer releases. `git-cliff`
@@ -70,9 +71,10 @@ at `origin/main`. Rebuild deleted releases from their source tags when needed;
 rebuilt digests may differ.
 
 The [runner image](../infrastructure/forgejo/runner/Dockerfile) bundles build and
-style tools, Pulumi, Flux, and git-cliff. `setup-tool` reads versions from its
+style tools, Flux, and git-cliff. `setup-tool` reads versions from its
 Dockerfile and uses upstream setup actions only when the bundled version differs.
-This lets workflows run before a new runner image reaches both runners.
+This lets workflows run before a new runner image reaches both runners. Pulumi is
+installed on demand by the TrueNAS workflow instead of bundled in the runner image.
 
 Code-style workflows use the [CI worker pool](../kubernetes/apps/forgejo/ci/README.md).
 They run the tools bundled in the published runner image, so changes that only bump

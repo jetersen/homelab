@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 case "${TOOL:?}" in
-  pulumi) args=(version) ;;
   flux|git-cliff) args=(--version) ;;
   *) echo "Unsupported runner tool: $TOOL" >&2; exit 1 ;;
 esac

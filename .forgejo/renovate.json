@@ -40,9 +40,49 @@
       ],
       "datasourceTemplate": "docker",
       "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Update the Pulumi CLI version installed by TrueNAS workflows",
+      "managerFilePatterns": [
+        "/^\\.ci/actions/setup-pulumi/action\\.yaml$/"
+      ],
+      "matchStrings": [
+        "pulumi-version:[ \\t]*(?<currentValue>[0-9]+\\.[0-9]+\\.[0-9]+)"
+      ],
+      "depNameTemplate": "pulumi/pulumi",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$",
+      "versioningTemplate": "semver"
     }
   ],
   "packageRules": [
+    {
+      "description": "Batch runner image and tooling updates weekly to avoid daily rebuild churn",
+      "matchFileNames": [
+        "infrastructure/forgejo/runner/Dockerfile",
+        "package.json",
+        "requirements-dev.txt"
+      ],
+      "groupName": "Runner image tooling",
+      "schedule": ["* * * * 1"]
+    },
+    {
+      "description": "Schedule custom container base and Renovate upstream updates weekly",
+      "matchFileNames": [
+        "infrastructure/backup/image/Dockerfile",
+        "infrastructure/renovate/operator/Dockerfile",
+        "infrastructure/renovate/worker/Dockerfile",
+        "kubernetes/apps/renovate/app/source.yaml"
+      ],
+      "schedule": ["* * * * 1"]
+    },
+    {
+      "description": "Schedule Pulumi CLI workflow version bumps weekly",
+      "matchManagers": ["custom.regex"],
+      "matchPackageNames": ["pulumi/pulumi"],
+      "schedule": ["* * * * 1"]
+    },
     {
       "description": "Automerge matching operator chart and image after the patched build passes",
       "matchFileNames": [

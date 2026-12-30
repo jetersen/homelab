@@ -61,7 +61,7 @@ runs:
         if ! git diff --quiet "$revision" "$remote_revision" -- \
           kubernetes \
           .ci/actions/publish-oci .ci/actions/setup-tool \
-          .forgejo/workflows/publish-oci.yaml .github/workflows/publish-oci.yaml \
+          .forgejo/workflows/publish-oci.yaml \
           infrastructure/forgejo/runner/Dockerfile \
           ':(exclude,glob)**/*.md' \
           ':(exclude,glob)kubernetes/talos/**' \

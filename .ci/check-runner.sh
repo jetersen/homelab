@@ -16,8 +16,6 @@ go version
 ruff --version
 biome --version
 gcc --version
-pulumi version
-command -v pulumi-language-dotnet
 flux --version
 git-cliff --version
 nix --version

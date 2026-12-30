@@ -78,6 +78,6 @@
   "truenas": [
     "infrastructure/truenas/**",
     ".forgejo/workflows/truenas.yaml",
-    ".ci/actions/setup-tool/**"
+    ".ci/actions/setup-pulumi/**"
   ]
 }
