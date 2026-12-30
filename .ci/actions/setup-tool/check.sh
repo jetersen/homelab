@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 case "${TOOL:?}" in
-  flux|git-cliff) args=(--version) ;;
+  flux|flate|git-cliff) args=(--version) ;;
   *) echo "Unsupported runner tool: $TOOL" >&2; exit 1 ;;
 esac
 
@@ -13,6 +13,7 @@ version=$(awk -v tool="$TOOL" '$1 == "FROM" && $3 == "AS" && $4 == tool {
 installed=false
 if command -v "$TOOL" > /dev/null; then
   current=$("$TOOL" "${args[@]}")
+  current=${current%% (*}
   current=${current##* }
   [[ ${current#v} != "$version" ]] || installed=true
 fi

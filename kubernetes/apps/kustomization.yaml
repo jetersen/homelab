@@ -6,7 +6,6 @@ resources:
   - forgejo/flux-ks.yaml
   - home-assistant/flux-ks.yaml
   - homepage/flux-ks.yaml
-  - konflate/flux-ks.yaml
   - media/flux-ks.yaml
   - music-assistant/flux-ks.yaml
   - nix-cache/flux-ks.yaml

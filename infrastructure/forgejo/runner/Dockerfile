@@ -9,6 +9,7 @@ COPY infrastructure/dns/install.sh ./install.sh
 RUN cd compat && go test ./... && cd .. && bash install.sh /out
 
 FROM ghcr.io/fluxcd/flux-cli:v2.10.2@sha256:93ea80c999baa0638323fda24a74780ec74ae28c2866f8a1c8dfb39d0466122f AS flux
+FROM ghcr.io/home-operations/flate:0.8.3@sha256:140559fa06951dffaba23242982e18020057b2c30fdc51c71ec10488ba3c512a AS flate
 FROM docker.io/orhunp/git-cliff:2.14.2@sha256:1e696a381a1b0366bb6ccbb6bd4e50e73473fda88eab3a757b95e0d0d66c9531 AS git-cliff
 
 FROM docker.io/library/docker:29.10.2-cli@sha256:cc8dfc3346c62e18fef4a763004e6a4a09edbe23c2796b5a531bc416fea27439 AS docker
@@ -30,6 +31,7 @@ COPY --from=kubectl /bin/kubectl /usr/local/bin/kubectl
 COPY --from=dnscontrol /out/dnscontrol /usr/local/bin/dnscontrol
 COPY --from=dnscontrol /usr/local/go /usr/local/go
 COPY --from=flux /usr/local/bin/flux /usr/local/bin/flux
+COPY --from=flate /flate /usr/local/bin/flate
 COPY --from=git-cliff /usr/local/bin/git-cliff /usr/local/bin/git-cliff
 ENV NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     DOTNET_CLI_TELEMETRY_OPTOUT=1 \
@@ -42,7 +44,7 @@ RUN cd /opt/homelab-tools \
     && python3 -m venv python \
     && python/bin/pip install --no-cache-dir --disable-pip-version-check -r requirements-dev.txt \
     && go version && ruff --version && biome --version \
-    && flux --version && git-cliff --version && nix --version
+    && flux --version && flate --version && git-cliff --version && nix --version
 
 ARG REVISION
 ARG VERSION

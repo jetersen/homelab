@@ -67,6 +67,14 @@
     ".renovate/groups.json5",
     ".renovate/autoMerge.json5"
   ],
+  "flux": [
+    "kubernetes/apps/**",
+    "kubernetes/cluster/**",
+    "kubernetes/components/**",
+    "kubernetes/flux/**",
+    ".forgejo/workflows/check-flux.yaml",
+    ".ci/actions/setup-tool/**"
+  ],
   "dns": [
     "infrastructure/dns/**",
     "kubernetes/**",

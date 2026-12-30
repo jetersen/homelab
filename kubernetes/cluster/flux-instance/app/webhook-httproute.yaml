@@ -30,17 +30,3 @@ spec:
         - name: webhook-receiver
           namespace: flux-system
           port: 80
-    - matches:
-        - path:
-            type: Exact
-            value: /konflate/hooks
-      filters:
-        - type: URLRewrite
-          urlRewrite:
-            path:
-              type: ReplaceFullPath
-              replaceFullPath: /hooks
-      backendRefs:
-        - name: konflate
-          namespace: konflate
-          port: 8080

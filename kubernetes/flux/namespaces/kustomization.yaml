@@ -8,7 +8,6 @@ resources:
   - cert-manager.yaml
   - home-assistant.yaml
   - homepage.yaml
-  - konflate.yaml
   - kopiur-system.yaml
   - media.yaml
   - monitoring.yaml

@@ -17,6 +17,7 @@ ruff --version
 biome --version
 gcc --version
 flux --version
+flate --version
 git-cliff --version
 nix --version
 test "$(nix --extra-experimental-features nix-command config show build-users-group)" = nixbld

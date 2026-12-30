@@ -12,7 +12,8 @@ Varlock resolves credentials for local commands.
 [PR checks](../.forgejo/workflows/pr-checks.yaml) selects checks using
 [pr-checks.json](pr-checks.json). Its final `Required PR checks` job succeeds only
 when every selected check succeeds and unrelated jobs are skipped. Branch protection
-requires this aggregate status and Konflate. The gate runs inline in the pool's
+requires this aggregate status, which includes stateless Flux rendering and diffing
+via `flate` whenever Kubernetes manifests change. The gate runs inline in the pool's
 existing runner image without checking out the repository.
 
 Edit check steps in their individual workflows, then run
@@ -71,7 +72,7 @@ at `origin/main`. Rebuild deleted releases from their source tags when needed;
 rebuilt digests may differ.
 
 The [runner image](../infrastructure/forgejo/runner/Dockerfile) bundles build and
-style tools, Flux, and git-cliff. `setup-tool` reads versions from its
+style tools, Flux, flate, and git-cliff. `setup-tool` reads versions from its
 Dockerfile and uses upstream setup actions only when the bundled version differs.
 This lets workflows run before a new runner image reaches both runners. Pulumi is
 installed on demand by the TrueNAS workflow instead of bundled in the runner image.

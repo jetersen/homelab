@@ -11,6 +11,7 @@ const checks = {
   python: ["check-style-python.yaml", "Python"],
   operator: ["check-renovate-operator.yaml", "Renovate operator"],
   upgrade_policy: ["check-upgrade-policy.yaml", "Upgrade policy"],
+  flux: ["check-flux.yaml", "Flux validation"],
   dns: ["dnscontrol.yaml", "DNS validation"],
   truenas: ["truenas.yaml", "TrueNAS preview"],
 };

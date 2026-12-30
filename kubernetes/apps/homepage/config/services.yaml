@@ -85,12 +85,6 @@
       icon: openspeedtest.png
       namespace: openspeedtest
       app: openspeedtest
-  - Konflate:
-      href: https://konflate.jetersen.dev
-      description: Manifest rendering
-      icon: konflate.png
-      namespace: konflate
-      app: konflate
   - TrueNAS:
       href: https://truenas.lan.jetersen.dev/
       description: Network storage
