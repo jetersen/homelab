@@ -33,6 +33,18 @@ static class Storage
             Quota = 100L * 1024 * 1024 * 1024,
         }, provider);
 
+        _ = Dataset("nix-cache-dataset", new TrueNas.DatasetArgs
+        {
+            Name = "nvme/nix-cache",
+            Acltype = "posix",
+            Aclmode = "DISCARD",
+            Atime = "OFF",
+            Exec = "OFF",
+            Sync = "STANDARD",
+            Quota = 256L * 1024 * 1024 * 1024,
+            ForceDestroy = true,
+        }, provider, Retiring(provider));
+
         _ = Dataset("apps-dataset", new TrueNas.DatasetArgs
         {
             Name = "nvme/apps",
@@ -163,7 +175,7 @@ static class Storage
         }, provider);
     }
 
-    private static TrueNas.Dataset Dataset(string name, TrueNas.DatasetArgs args, TrueNas.Provider provider)
+    private static TrueNas.Dataset Dataset(string name, TrueNas.DatasetArgs args, TrueNas.Provider provider, CustomResourceOptions? options = null)
     {
         args.Type = "filesystem";
         args.Compression ??= "inherit";
@@ -176,7 +188,7 @@ static class Storage
         args.Readonly ??= "INHERIT";
         args.Snapdir ??= "INHERIT";
         args.Sync ??= "INHERIT";
-        return new TrueNas.Dataset(name, args, Retained(provider));
+        return new TrueNas.Dataset(name, args, options ?? Retained(provider));
     }
 
     private static void Share(string name, TrueNas.NfsShareArgs args, TrueNas.Provider provider)
@@ -192,5 +204,12 @@ static class Storage
         Provider = provider,
         Protect = true,
         RetainOnDelete = true,
+    };
+
+    private static CustomResourceOptions Retiring(TrueNas.Provider provider) => new()
+    {
+        Provider = provider,
+        Protect = false,
+        RetainOnDelete = false,
     };
 }
