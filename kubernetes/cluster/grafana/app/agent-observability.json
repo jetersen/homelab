@@ -66,32 +66,6 @@
       ]
     },
     {
-      "id": 3,
-      "title": "Session index age",
-      "type": "stat",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "P4169E866C3094E38"
-      },
-      "gridPos": {
-        "x": 0,
-        "y": 7,
-        "w": 12,
-        "h": 7
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "s"
-        }
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "expr": "time() - last_over_time(agent_session_index_last_success_timestamp_seconds[24h])"
-        }
-      ]
-    },
-    {
       "id": 4,
       "title": "Offsite backup age",
       "type": "stat",
@@ -100,7 +74,7 @@
         "uid": "P4169E866C3094E38"
       },
       "gridPos": {
-        "x": 12,
+        "x": 0,
         "y": 7,
         "w": 12,
         "h": 7
@@ -126,8 +100,8 @@
         "uid": "P4169E866C3094E38"
       },
       "gridPos": {
-        "x": 0,
-        "y": 14,
+        "x": 12,
+        "y": 7,
         "w": 12,
         "h": 7
       },

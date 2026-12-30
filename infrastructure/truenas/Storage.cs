@@ -42,7 +42,7 @@ static class Storage
             Exec = "OFF",
             Sync = "STANDARD",
             Quota = 256L * 1024 * 1024 * 1024,
-        }, provider);
+        }, provider, Retiring(provider));
 
         _ = new TrueNas.FilesystemPermissions("nix-cache-permissions", new TrueNas.FilesystemPermissionsArgs
         {
@@ -50,7 +50,7 @@ static class Storage
             Uid = 568,
             Gid = 568,
             Mode = "0755",
-        }, Retained(provider));
+        }, Retiring(provider));
 
         _ = Dataset("apps-dataset", new TrueNas.DatasetArgs
         {
@@ -136,7 +136,7 @@ static class Storage
             MapallUser = "apps",
             MapallGroup = "apps",
             Securities = { "SYS" },
-        }, provider);
+        }, provider, Retiring(provider));
 
         Share("git-nfs", new TrueNas.NfsShareArgs
         {
@@ -192,7 +192,7 @@ static class Storage
         }, provider);
     }
 
-    private static TrueNas.Dataset Dataset(string name, TrueNas.DatasetArgs args, TrueNas.Provider provider)
+    private static TrueNas.Dataset Dataset(string name, TrueNas.DatasetArgs args, TrueNas.Provider provider, CustomResourceOptions? options = null)
     {
         args.Type = "filesystem";
         args.Compression ??= "inherit";
@@ -205,15 +205,15 @@ static class Storage
         args.Readonly ??= "INHERIT";
         args.Snapdir ??= "INHERIT";
         args.Sync ??= "INHERIT";
-        return new TrueNas.Dataset(name, args, Retained(provider));
+        return new TrueNas.Dataset(name, args, options ?? Retained(provider));
     }
 
-    private static void Share(string name, TrueNas.NfsShareArgs args, TrueNas.Provider provider)
+    private static void Share(string name, TrueNas.NfsShareArgs args, TrueNas.Provider provider, CustomResourceOptions? options = null)
     {
         args.Enabled = true;
         args.Ro = false;
         args.ExposeSnapshots = false;
-        _ = new TrueNas.NfsShare(name, args, Retained(provider));
+        _ = new TrueNas.NfsShare(name, args, options ?? Retained(provider));
     }
 
     private static CustomResourceOptions Retained(TrueNas.Provider provider) => new()
@@ -221,5 +221,12 @@ static class Storage
         Provider = provider,
         Protect = true,
         RetainOnDelete = true,
+    };
+
+    private static CustomResourceOptions Retiring(TrueNas.Provider provider) => new()
+    {
+        Provider = provider,
+        Protect = false,
+        RetainOnDelete = false,
     };
 }
