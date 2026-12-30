@@ -79,7 +79,7 @@ spec:
                 cpu: 5m
             image:
               repository: dhi.io/eclipse-mosquitto
-              tag: 2.1.4-debian13@sha256:ddf5f6a3a3b9af4a4578ba6581dfb865cd9b715469da0ea68328f7ee3bc2c4e9
+              tag: 2.1.4-debian13@sha256:f95fd12b6538fcb88e739c40fe143f47a33ff114093ed220ad7739b638bcbd0c
     service:
       app:
         controller: mosquitto
