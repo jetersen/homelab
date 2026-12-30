@@ -32,6 +32,9 @@ spec:
     resources:
       requests:
         cpu: 5m
+        memory: 128Mi
+      limits:
+        memory: 512Mi
     deploymentAnnotations:
       reloader.stakater.com/auto: "true"
     config:

@@ -8,8 +8,6 @@ COPY infrastructure/dns/compat/*.go ./compat/
 COPY infrastructure/dns/install.sh ./install.sh
 RUN cd compat && go test ./... && cd .. && bash install.sh /out
 
-FROM mcr.microsoft.com/dotnet/sdk:10.0.405-noble@sha256:20ea3ff66cb468380b277c332b64cf816a385e44179a11f43fbd9385de4b0f60 AS dotnet
-
 FROM docker.io/pulumi/pulumi-base:3.283.0@sha256:adfbad56c99c2b5adac6ff5f29265b2d4d32c43c39320edf901a21c0591fba1b AS pulumi
 FROM ghcr.io/fluxcd/flux-cli:v2.10.2@sha256:93ea80c999baa0638323fda24a74780ec74ae28c2866f8a1c8dfb39d0466122f AS flux
 FROM docker.io/orhunp/git-cliff:2.14.2@sha256:1e696a381a1b0366bb6ccbb6bd4e50e73473fda88eab3a757b95e0d0d66c9531 AS git-cliff
@@ -32,22 +30,20 @@ COPY --from=docker /usr/local/bin/docker /usr/local/bin/docker
 COPY --from=kubectl /bin/kubectl /usr/local/bin/kubectl
 COPY --from=dnscontrol /out/dnscontrol /usr/local/bin/dnscontrol
 COPY --from=dnscontrol /usr/local/go /usr/local/go
-COPY --from=dotnet /usr/share/dotnet /usr/share/dotnet
 COPY --from=pulumi /pulumi/bin/ /usr/local/bin/
 COPY --from=flux /usr/local/bin/flux /usr/local/bin/flux
 COPY --from=git-cliff /usr/local/bin/git-cliff /usr/local/bin/git-cliff
-ENV DOTNET_ROOT=/usr/share/dotnet \
-    NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
+ENV NIX_SSL_CERT_FILE=/etc/ssl/certs/ca-certificates.crt \
     DOTNET_CLI_TELEMETRY_OPTOUT=1 \
     DOTNET_NOLOGO=1 \
-    PATH="/opt/homelab-tools/node_modules/.bin:/opt/homelab-tools/python/bin:/usr/local/go/bin:/usr/share/dotnet:${PATH}"
+    PATH="/opt/homelab-tools/node_modules/.bin:/opt/homelab-tools/python/bin:/usr/local/go/bin:${PATH}"
 COPY package.json package-lock.json requirements-dev.txt /opt/homelab-tools/
 RUN cd /opt/homelab-tools \
     && npm ci --ignore-scripts \
     && npm cache clean --force \
     && python3 -m venv python \
     && python/bin/pip install --no-cache-dir --disable-pip-version-check -r requirements-dev.txt \
-    && go version && dotnet --version && ruff --version && biome --version \
+    && go version && ruff --version && biome --version \
     && pulumi version && flux --version && git-cliff --version && nix --version
 
 ARG REVISION

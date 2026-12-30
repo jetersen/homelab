@@ -7,7 +7,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
     homelab.jetersen.dev/flux-wait: enabled
 spec:
   targetNamespace: kube-system

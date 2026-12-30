@@ -17,39 +17,15 @@ spec:
     passwordSecretRef:
       name: forgejo-kopia
       key: KOPIA_PASSWORD
-  create:
-    enabled: false
   mode: ReadWrite
-  catalog:
-    adoption: Ignore
-    periodicRefresh: true
-    refreshInterval: 24h
-  # Re-probe failed backups immediately.
-  health:
-    probe:
-      interval: 24h
-  scheduleDefaults:
-    timezone: Etc/UTC
-  concurrency:
-    maxConcurrentJobs: 1
   moverDefaults:
     securityContext:
       runAsUser: 1000
       runAsGroup: 1000
       runAsNonRoot: true
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        memory: 1Gi
     cache:
-      storageClassName: openebs-lvm-ephemeral
       # Kopia cache budgets are soft limits; verification needs burst headroom.
       capacity: 10Gi
-      metadataCacheSizeMb: 64
-      contentCacheSizeMb: 128
-    ttlSecondsAfterFinished: 1200
     podSecurityContext:
       fsGroup: 1000
       fsGroupChangePolicy: OnRootMismatch
@@ -97,9 +73,9 @@ spec:
     username: forgejo
     hostname: homelab
   sources:
-  - pvc:
-      name: forgejo-backup-staging
-    sourcePathOverride: /stage
+    - pvc:
+        name: forgejo-backup-staging
+      sourcePathOverride: /stage
   copyMethod: Direct
   defaultDeletionPolicy: Delete
   adoption: Ignore
@@ -112,92 +88,92 @@ spec:
     keepAnnual: 0
   files:
     ignoreRules:
-    - /.forgejo-staging
-    - /current/nas/packages/
+      - /.forgejo-staging
+      - /current/nas/packages/
     ignoreCacheDirs: false
   extraArgs:
-  - --inherit=false
-  - --clear-dot-ignore
-  - --keep-latest=2147483647
-  - --keep-hourly=0
-  - --keep-daily=0
-  - --keep-weekly=0
-  - --keep-monthly=0
-  - --keep-annual=0
+    - --inherit=false
+    - --clear-dot-ignore
+    - --keep-latest=2147483647
+    - --keep-hourly=0
+    - --keep-daily=0
+    - --keep-weekly=0
+    - --keep-monthly=0
+    - --keep-annual=0
   errorHandling:
     failFast: true
   hooks:
     beforeSnapshot:
-    - runJob:
-        timeout: 25m
-        jobSpec:
-          backoffLimit: 0
-          activeDeadlineSeconds: 1500
-          template:
-            spec:
-              serviceAccountName: forgejo-backup
-              automountServiceAccountToken: true
-              restartPolicy: Never
-              terminationGracePeriodSeconds: 360
-              securityContext:
-                runAsUser: 1000
-                runAsGroup: 1000
-                runAsNonRoot: true
-                fsGroup: 1000
-                fsGroupChangePolicy: OnRootMismatch
-                seccompProfile:
-                  type: RuntimeDefault
-              containers:
-              - name: backup
-                image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
-                args:
-                - forgejo
+      - runJob:
+          timeout: 25m
+          jobSpec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 1500
+            template:
+              spec:
+                serviceAccountName: forgejo-backup
+                automountServiceAccountToken: true
+                restartPolicy: Never
+                terminationGracePeriodSeconds: 360
                 securityContext:
+                  runAsUser: 1000
+                  runAsGroup: 1000
                   runAsNonRoot: true
-                  allowPrivilegeEscalation: false
-                  readOnlyRootFilesystem: true
-                  capabilities:
-                    drop:
-                    - ALL
-                resources:
-                  requests:
-                    cpu: 50m
-                    memory: 128Mi
-                  limits:
-                    memory: 1Gi
-                volumeMounts:
-                - name: cache
-                  mountPath: /cache
-                - name: temp
-                  mountPath: /tmp
-                - name: local
-                  mountPath: /source/local
-                  readOnly: true
-                - name: nas
-                  mountPath: /source/nas
-                  readOnly: true
-                - name: staging
-                  mountPath: /stage
-                  readOnly: false
-              volumes:
-              - name: cache
-                emptyDir:
-                  sizeLimit: 6Gi
-              - name: temp
-                emptyDir:
-                  sizeLimit: 6Gi
-              - name: local
-                persistentVolumeClaim:
-                  claimName: forgejo-local-lvm
-              - name: nas
-                persistentVolumeClaim:
-                  claimName: forgejo-nas
-                  readOnly: true
-              - name: staging
-                persistentVolumeClaim:
-                  claimName: forgejo-backup-staging
-                  readOnly: false
-          ttlSecondsAfterFinished: 1200
+                  fsGroup: 1000
+                  fsGroupChangePolicy: OnRootMismatch
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: backup
+                    image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
+                    args:
+                      - forgejo
+                    securityContext:
+                      runAsNonRoot: true
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop:
+                          - ALL
+                    resources:
+                      requests:
+                        cpu: 50m
+                        memory: 128Mi
+                      limits:
+                        memory: 1Gi
+                    volumeMounts:
+                      - name: cache
+                        mountPath: /cache
+                      - name: temp
+                        mountPath: /tmp
+                      - name: local
+                        mountPath: /source/local
+                        readOnly: true
+                      - name: nas
+                        mountPath: /source/nas
+                        readOnly: true
+                      - name: staging
+                        mountPath: /stage
+                        readOnly: false
+                volumes:
+                  - name: cache
+                    emptyDir:
+                      sizeLimit: 6Gi
+                  - name: temp
+                    emptyDir:
+                      sizeLimit: 6Gi
+                  - name: local
+                    persistentVolumeClaim:
+                      claimName: forgejo-local-lvm
+                  - name: nas
+                    persistentVolumeClaim:
+                      claimName: forgejo-nas
+                      readOnly: true
+                  - name: staging
+                    persistentVolumeClaim:
+                      claimName: forgejo-backup-staging
+                      readOnly: false
+            ttlSecondsAfterFinished: 1200
   verification:
     verifyFilesPercent: 100
     quick:

@@ -10,3 +10,5 @@ resources:
 - zigbee2mqtt-nas-secret.sops.yaml
 - nas-storage.sops.yaml
 - kopiur.yaml
+components:
+- ../../../components/kopiur-repository-defaults

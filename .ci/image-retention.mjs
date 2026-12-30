@@ -3,10 +3,14 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
-const components = ["backup-helper", "runner-job"];
+const components = ["backup-helper", "renovate-operator", "renovate-worker", "runner-job"];
 const day = 24 * 60 * 60 * 1000;
 const digestPattern = /^sha256:[a-f0-9]{64}$/;
 const releasePattern = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+
+function escapeRegex(value) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 function releaseOrder(a, b) {
   const left = a.split(".").map(Number),
@@ -21,14 +25,28 @@ function releaseOrder(a, b) {
 
 export function imagePins(text, registry, repository) {
   const result = Object.fromEntries(components.map((name) => [name, new Set()]));
+  const componentGroup = components.map(escapeRegex).join("|");
+  const fullRef = new RegExp(
+    `^(${componentGroup})(?::([A-Za-z0-9_.-]+))?(?:@(sha256:[a-f0-9]{64}))?`,
+  );
   const prefix = `${registry}/${repository}/`;
   for (const part of text.split(prefix).slice(1)) {
-    const match =
-      /^(backup-helper|runner-job)(?::([A-Za-z0-9_.-]+))?(?:@(sha256:[a-f0-9]{64}))?/.exec(part);
+    const match = fullRef.exec(part);
     if (match && (match[2] || match[3])) {
       for (const value of match.slice(2).filter(Boolean)) {
         result[match[1]].add(value);
       }
+    }
+  }
+  // Also match Helm values split across registry / repository / tag keys
+  // (e.g. kubernetes/apps/renovate/app/helmrelease.yaml).
+  const splitRef = new RegExp(
+    `registry:[ \\t]*["']?${escapeRegex(registry)}["']?[ \\t]*\\r?\\n[ \\t]*repository:[ \\t]*["']?${escapeRegex(repository)}/(${componentGroup})["']?[ \\t]*\\r?\\n[ \\t]*tag:[ \\t]*["']?([A-Za-z0-9_.-]+)?(?:@(sha256:[a-f0-9]{64}))?["']?`,
+    "g",
+  );
+  for (const match of text.matchAll(splitRef)) {
+    for (const value of match.slice(2).filter(Boolean)) {
+      result[match[1]].add(value);
     }
   }
   return result;

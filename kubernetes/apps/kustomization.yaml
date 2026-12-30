@@ -17,5 +17,4 @@ resources:
   - searxng/flux-ks.yaml
 components:
   - ../components/flux-kustomization-defaults
-  - ../components/flux-homelab-source-defaults
   - ../components/flux-wait-defaults

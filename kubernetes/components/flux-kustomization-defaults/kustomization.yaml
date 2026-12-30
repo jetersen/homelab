@@ -7,6 +7,20 @@ patches:
       group: kustomize.toolkit.fluxcd.io
       version: v1
       kind: Kustomization
+    patch: |-
+      apiVersion: kustomize.toolkit.fluxcd.io/v1
+      kind: Kustomization
+      metadata:
+        name: not-used
+      spec:
+        sourceRef:
+          kind: OCIRepository
+          name: homelab
+          namespace: flux-system
+  - target:
+      group: kustomize.toolkit.fluxcd.io
+      version: v1
+      kind: Kustomization
       labelSelector: homelab.jetersen.dev/flux-defaults=enabled
     patch: |-
       apiVersion: kustomize.toolkit.fluxcd.io/v1

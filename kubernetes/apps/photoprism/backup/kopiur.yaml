@@ -9,18 +9,6 @@ spec:
       volume:
         pvc:
           name: photoprism-nas-backup
-  catalog:
-    adoption: Ignore
-    periodicRefresh: true
-    refreshInterval: 24h
-  # Re-probe failed backups immediately.
-  health:
-    probe:
-      interval: 24h
-  concurrency:
-    maxConcurrentJobs: 1
-  create:
-    enabled: false
   encryption:
     passwordSecretRef:
       key: KOPIA_PASSWORD
@@ -42,27 +30,15 @@ spec:
   mode: ReadWrite
   moverDefaults:
     cache:
-      storageClassName: openebs-lvm-ephemeral
       # Kopia cache budgets are soft limits; verification needs burst headroom.
       capacity: 10Gi
-      contentCacheSizeMb: 128
-      metadataCacheSizeMb: 64
-    resources:
-      limits:
-        memory: 1Gi
-      requests:
-        cpu: 100m
-        memory: 128Mi
     securityContext:
       runAsUser: 568
       runAsGroup: 568
       runAsNonRoot: true
-    ttlSecondsAfterFinished: 1200
     podSecurityContext:
       fsGroup: 568
       fsGroupChangePolicy: OnRootMismatch
-  scheduleDefaults:
-    timezone: Etc/UTC
 ---
 apiVersion: kopiur.home-operations.com/v1alpha1
 kind: Repository
@@ -78,18 +54,6 @@ spec:
       endpoint: s3.de.io.cloud.ovh.net
       prefix: applications/photoprism/
       region: de
-  catalog:
-    adoption: Ignore
-    periodicRefresh: true
-    refreshInterval: 24h
-  # Re-probe failed backups immediately.
-  health:
-    probe:
-      interval: 24h
-  concurrency:
-    maxConcurrentJobs: 1
-  create:
-    enabled: false
   encryption:
     passwordSecretRef:
       key: KOPIA_PASSWORD
@@ -99,26 +63,14 @@ spec:
   mode: ReadOnly
   moverDefaults:
     cache:
-      storageClassName: openebs-lvm-ephemeral
       capacity: 1Gi
-      contentCacheSizeMb: 128
-      metadataCacheSizeMb: 64
-    resources:
-      limits:
-        memory: 1Gi
-      requests:
-        cpu: 100m
-        memory: 128Mi
     securityContext:
       runAsUser: 568
       runAsGroup: 568
       runAsNonRoot: true
-    ttlSecondsAfterFinished: 1200
     podSecurityContext:
       fsGroup: 568
       fsGroupChangePolicy: OnRootMismatch
-  scheduleDefaults:
-    timezone: Etc/UTC
 ---
 apiVersion: kopiur.home-operations.com/v1alpha1
 kind: SnapshotPolicy
@@ -131,39 +83,39 @@ spec:
   errorHandling:
     failFast: true
   extraArgs:
-  - --inherit=false
-  - --clear-dot-ignore
-  - --keep-latest=2147483647
-  - --keep-hourly=0
-  - --keep-daily=0
-  - --keep-weekly=0
-  - --keep-monthly=0
-  - --keep-annual=0
+    - --inherit=false
+    - --clear-dot-ignore
+    - --keep-latest=2147483647
+    - --keep-hourly=0
+    - --keep-daily=0
+    - --keep-weekly=0
+    - --keep-monthly=0
+    - --keep-annual=0
   files:
     ignoreCacheDirs: false
     ignoreRules:
-    - /cache/
-    - /index.db
-    - /index.db-shm
-    - /index.db-wal
-    - /index.db-journal
-    - /photoprism.pid
-    - /photoprism.log
+      - /cache/
+      - /index.db
+      - /index.db-shm
+      - /index.db-wal
+      - /index.db-journal
+      - /photoprism.pid
+      - /photoprism.log
   hooks:
     beforeSnapshot:
-    - workloadExec:
-        podSelector:
-          matchLabels:
-            app.kubernetes.io/name: photoprism
-            app.kubernetes.io/instance: photoprism
-        container: app
-        command:
-        - /opt/photoprism/bin/photoprism
-        - backup
-        - --database
-        - --albums
-        - --force
-        timeout: 10m
+      - workloadExec:
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: photoprism
+              app.kubernetes.io/instance: photoprism
+          container: app
+          command:
+            - /opt/photoprism/bin/photoprism
+            - backup
+            - --database
+            - --albums
+            - --force
+          timeout: 10m
   identity:
     hostname: homelab
     username: photoprism
@@ -184,11 +136,11 @@ spec:
       pvcConsumer:
         container: app
   sources:
-  - pvc:
-      name: photoprism-lvm
-    readOnly: false
-    acknowledgeLiveMutation: true
-    sourcePathOverride: /storage
+    - pvc:
+        name: photoprism-lvm
+      readOnly: false
+      acknowledgeLiveMutation: true
+      sourcePathOverride: /storage
   verification:
     quick:
       schedule:
@@ -227,21 +179,21 @@ spec:
   errorHandling:
     failFast: true
   extraArgs:
-  - --inherit=false
-  - --clear-dot-ignore
-  - --keep-latest=2147483647
-  - --keep-hourly=0
-  - --keep-daily=0
-  - --keep-weekly=0
-  - --keep-monthly=0
-  - --keep-annual=0
+    - --inherit=false
+    - --clear-dot-ignore
+    - --keep-latest=2147483647
+    - --keep-hourly=0
+    - --keep-daily=0
+    - --keep-weekly=0
+    - --keep-monthly=0
+    - --keep-annual=0
   files:
     ignoreCacheDirs: false
     ignoreRules:
-    - .syncthing.*.tmp
-    - .trashed-*
-    - .pending-*
-    - .thumbnails/
+      - .syncthing.*.tmp
+      - .trashed-*
+      - .pending-*
+      - .thumbnails/
   identity:
     hostname: homelab
     username: photoprism
@@ -256,9 +208,9 @@ spec:
     keepMonthly: 12
     keepAnnual: 0
   sources:
-  - pvc:
-      name: photoprism-originals
-    sourcePathOverride: /originals
+    - pvc:
+        name: photoprism-originals
+      sourcePathOverride: /originals
   verification:
     quick:
       schedule:

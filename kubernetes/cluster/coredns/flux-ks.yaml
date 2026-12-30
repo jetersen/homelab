@@ -5,7 +5,6 @@ metadata:
   name: coredns-config
   namespace: flux-system
   labels:
-    homelab.jetersen.dev/flux-homelab-source: enabled
     homelab.jetersen.dev/flux-wait: disabled
 spec:
   interval: 24h

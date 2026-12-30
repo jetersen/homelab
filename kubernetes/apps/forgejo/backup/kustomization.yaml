@@ -7,3 +7,5 @@ resources:
 - nas-storage.sops.yaml
 - automation.yaml
 - kopiur.yaml
+components:
+- ../../../components/kopiur-repository-defaults

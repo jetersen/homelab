@@ -20,10 +20,10 @@ Edit check steps in their individual workflows, then run
 rejects stale generated jobs. Keep path selection rules in sync when adding checks
 or changing their scope; push and manual triggers stay in the individual workflows.
 
-Forgejo must allow plain Rebase and disable strict fast-forward-only merges for
-Renovate PR automerge. Renovate's `fast-forward` strategy otherwise prefers the
-strict method, which cannot merge a branch after main advances. Disable Squash,
-Merge, and Rebase with merge commit when enforcing plain-rebase-only history.
+Forgejo requires `fast-forward-only` merges with other merge methods disabled
+and branch protection blocking outdated PRs. Renovate regenerates stale branches
+with its bot identity and re-arms native CI-gated automerge via the patched
+worker adapter; see [Renovate](../infrastructure/renovate/README.md).
 
 ## Publication
 
@@ -40,7 +40,8 @@ Workload images publish only to Forgejo. Public packages allow anonymous pulls
 from the LAN and tailnet; GitHub-hosted runners cannot reach the registry. The
 Flux artifact also publishes to GHCR for bootstrap recovery.
 
-`backup-helper` and `runner-job` have independent SemVer releases. `git-cliff`
+`backup-helper`, `renovate-operator`, `renovate-worker`, and `runner-job` have
+independent SemVer releases. `git-cliff`
 uses conventional commits affecting each component's selected inputs: `feat`
 bumps minor, breaking changes bump major, and other changes bump patch.
 [image-inputs.sh](image-inputs.sh) defines those inputs: backup-helper excludes

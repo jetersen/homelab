@@ -12,6 +12,7 @@ jobs:
     outputs:
       runner: ${{ steps.select.outputs.runner }}
       csharp: ${{ steps.select.outputs.csharp }}
+      go: ${{ steps.select.outputs.go }}
       dnscontrol: ${{ steps.select.outputs.dnscontrol }}
       javascript: ${{ steps.select.outputs.javascript }}
       python: ${{ steps.select.outputs.python }}
@@ -28,7 +29,7 @@ jobs:
         env:
           BASE_SHA: ${{ forgejo.event.pull_request.base.sha }}
           HEAD_SHA: ${{ forgejo.event.pull_request.head.sha }}
-        run: python3 .ci/pr-checks.py select "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
+        run: node .ci/pr-checks.mjs select "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"
   runner:
     runs-on: runner-rocket
     timeout-minutes: 15
@@ -77,6 +78,23 @@ jobs:
     concurrency:
       group: code-style-csharp-${{ forgejo.ref }}
       cancel-in-progress: true
+  go:
+    name: Go checks
+    runs-on: ${{ inputs.runner || 'linux-docker' }}
+    timeout-minutes: 10
+    steps:
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: ./.ci/actions/check-go
+        with:
+          directory: infrastructure/backup/image
+    if: ${{ needs.changes.outputs.go == 'true' }}
+    needs:
+      - changes
+    concurrency:
+      group: check-go-${{ forgejo.ref }}
+      cancel-in-progress: true
   dnscontrol:
     runs-on: linux-docker
     timeout-minutes: 10
@@ -109,7 +127,7 @@ jobs:
           persist-credentials: false
       - run: npm ci --ignore-scripts
       - run: npm run check:javascript
-      - run: node --test .ci/setup-tool.test.mjs .ci/image-retention.test.mjs infrastructure/dns/creds.test.mjs .ci/pr-checks-gate.test.mjs
+      - run: node --test .ci/setup-tool.test.mjs .ci/image-publishing.test.mjs .ci/image-retention.test.mjs .ci/pr-checks.test.mjs .ci/pr-checks-gate.test.mjs infrastructure/dns/creds.test.mjs .agents/skills/unifi-network/scripts/request.test.mjs
       - run: node .ci/generate-pr-checks.mjs --check
     if: ${{ needs.changes.outputs.javascript == 'true' }}
     name: JavaScript
@@ -126,10 +144,10 @@ jobs:
         with:
           persist-credentials: false
       - run: npm run check:python
-      - run: python3 -m unittest discover -s .ci -p test_pr_checks.py
       - run: python3 -m unittest discover -s infrastructure/android-tv -p 'test_*.py'
       - run: python3 -m unittest discover -s infrastructure/dns -p 'test_*.py'
       - run: python3 -m unittest discover -s infrastructure/truenas -p 'test_*.py'
+      - run: python3 -m unittest discover -s kubernetes/cluster/tuppr/app -p 'test_*.py'
     if: ${{ needs.changes.outputs.python == 'true' }}
     name: Python
     needs:
@@ -259,6 +277,7 @@ jobs:
       - changes
       - runner
       - csharp
+      - go
       - dnscontrol
       - javascript
       - python

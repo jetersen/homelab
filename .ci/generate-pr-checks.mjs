@@ -5,6 +5,7 @@ import { parse, stringify } from "yaml";
 const checks = {
   runner: ["check-runner.yaml", "Runner image"],
   csharp: ["check-style-csharp.yaml", "C# validation"],
+  go: ["check-go.yaml", "Go checks"],
   dnscontrol: ["check-style-dnscontrol.yaml", "DNS compatibility"],
   javascript: ["check-style-javascript.yaml", "JavaScript"],
   python: ["check-style-python.yaml", "Python"],
@@ -15,6 +16,7 @@ const checks = {
 };
 const expression = (value) => `\${{ ${value} }}`;
 const checkout = {
+  // actions/checkout v7.0.1
   uses: "https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
   with: { "fetch-depth": 0, "persist-credentials": false },
 };
@@ -33,7 +35,7 @@ const jobs = {
           BASE_SHA: expression("forgejo.event.pull_request.base.sha"),
           HEAD_SHA: expression("forgejo.event.pull_request.head.sha"),
         },
-        run: 'python3 .ci/pr-checks.py select "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"',
+        run: 'node .ci/pr-checks.mjs select "$BASE_SHA" "$HEAD_SHA" >> "$GITHUB_OUTPUT"',
       },
     ],
   },

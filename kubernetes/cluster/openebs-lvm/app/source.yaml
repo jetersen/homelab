@@ -4,4 +4,5 @@ kind: HelmRepository
 metadata:
   name: openebs-lvm
 spec:
+  interval: 24h
   url: https://openebs.github.io/lvm-localpv

@@ -17,6 +17,10 @@ runs:
         set -euo pipefail
         directory=$(mktemp -d "$RUNNER_TEMP/homelab-oci.XXXXXX")
         git archive HEAD kubernetes/apps kubernetes/cluster kubernetes/components kubernetes/flux \
+          ':(exclude,glob)**/*.md' \
+          ':(exclude,glob)**/test_*.py' \
+          ':(exclude,glob)**/bootstrap*.fish' \
+          ':(exclude,glob)kubernetes/cluster/grafana/app/dashboards/generate.py' \
           | tar -x -C "$directory"
         # Resolve remote bases in CI so Flux can build these overlays offline.
         for app in multus; do

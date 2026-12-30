@@ -7,7 +7,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
     homelab.jetersen.dev/flux-wait: disabled
 spec:
   targetNamespace: home-assistant
@@ -29,7 +28,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
     homelab.jetersen.dev/flux-wait: disabled
 spec:
   dependsOn:
@@ -48,7 +46,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
     homelab.jetersen.dev/flux-wait: disabled
 spec:
   targetNamespace: home-assistant
@@ -68,7 +65,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
     homelab.jetersen.dev/flux-wait: disabled
 spec:
   targetNamespace: home-assistant

@@ -13,7 +13,6 @@ jq --version
 python3 --version
 dnscontrol version
 go version
-dotnet --version
 ruff --version
 biome --version
 gcc --version

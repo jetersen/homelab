@@ -14,38 +14,14 @@ spec:
     passwordSecretRef:
       name: sonarr-kopia-nas
       key: KOPIA_PASSWORD
-  create:
-    enabled: false
   mode: ReadWrite
-  catalog:
-    adoption: Ignore
-    periodicRefresh: true
-    refreshInterval: 24h
-  # Re-probe failed backups immediately.
-  health:
-    probe:
-      interval: 24h
-  scheduleDefaults:
-    timezone: Etc/UTC
-  concurrency:
-    maxConcurrentJobs: 1
   moverDefaults:
     securityContext:
       runAsUser: 0
       runAsGroup: 0
       runAsNonRoot: false
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        memory: 1Gi
     cache:
-      storageClassName: openebs-lvm-ephemeral
       capacity: 1Gi
-      metadataCacheSizeMb: 64
-      contentCacheSizeMb: 128
-    ttlSecondsAfterFinished: 1200
   maintenance:
     enabled: true
     mover:
@@ -80,38 +56,14 @@ spec:
     passwordSecretRef:
       name: sonarr-kopia
       key: KOPIA_PASSWORD
-  create:
-    enabled: false
   mode: ReadOnly
-  catalog:
-    adoption: Ignore
-    periodicRefresh: true
-    refreshInterval: 24h
-  # Re-probe failed backups immediately.
-  health:
-    probe:
-      interval: 24h
-  scheduleDefaults:
-    timezone: Etc/UTC
-  concurrency:
-    maxConcurrentJobs: 1
   moverDefaults:
     securityContext:
       runAsUser: 0
       runAsGroup: 0
       runAsNonRoot: false
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        memory: 1Gi
     cache:
-      storageClassName: openebs-lvm-ephemeral
       capacity: 1Gi
-      metadataCacheSizeMb: 64
-      contentCacheSizeMb: 128
-    ttlSecondsAfterFinished: 1200
   maintenance:
     enabled: false
 ---
@@ -128,9 +80,9 @@ spec:
     username: sonarr
     hostname: homelab
   sources:
-  - pvc:
-      name: sonarr-backup-exports-lvm
-    sourcePathOverride: /data
+    - pvc:
+        name: sonarr-backup-exports-lvm
+      sourcePathOverride: /data
   copyMethod: Direct
   defaultDeletionPolicy: Delete
   adoption: Ignore
@@ -145,72 +97,72 @@ spec:
     ignoreRules: []
     ignoreCacheDirs: false
   extraArgs:
-  - --inherit=false
-  - --clear-ignore
-  - --clear-dot-ignore
-  - --keep-latest=2147483647
-  - --keep-hourly=0
-  - --keep-daily=0
-  - --keep-weekly=0
-  - --keep-monthly=0
-  - --keep-annual=0
+    - --inherit=false
+    - --clear-ignore
+    - --clear-dot-ignore
+    - --keep-latest=2147483647
+    - --keep-hourly=0
+    - --keep-daily=0
+    - --keep-weekly=0
+    - --keep-monthly=0
+    - --keep-annual=0
   errorHandling:
     failFast: true
   hooks:
     beforeSnapshot:
-    - runJob:
-        timeout: 5m
-        jobSpec:
-          backoffLimit: 0
-          activeDeadlineSeconds: 240
-          template:
-            spec:
-              automountServiceAccountToken: false
-              restartPolicy: Never
-              securityContext:
-                runAsUser: 0
-                runAsGroup: 0
-                seccompProfile:
-                  type: RuntimeDefault
-              containers:
-              - name: export
-                image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
-                args:
-                - sonarr
+      - runJob:
+          timeout: 5m
+          jobSpec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 240
+            template:
+              spec:
+                automountServiceAccountToken: false
+                restartPolicy: Never
                 securityContext:
-                  allowPrivilegeEscalation: false
-                  readOnlyRootFilesystem: true
-                  capabilities:
-                    drop:
-                    - ALL
-                resources:
-                  requests:
-                    cpu: 50m
-                    memory: 64Mi
-                  limits:
-                    memory: 512Mi
-                volumeMounts:
-                - name: config
-                  mountPath: /config
-                  readOnly: true
-                - name: exports
-                  mountPath: /exports
-                - name: temporary
-                  mountPath: /tmp
-              volumes:
-              - name: config
-                persistentVolumeClaim:
-                  claimName: sonarr-lvm
-              - name: exports
-                persistentVolumeClaim:
-                  claimName: sonarr-backup-exports-lvm
-              - name: temporary
-                emptyDir:
-                  medium: Memory
-                  sizeLimit: 256Mi
-              imagePullSecrets:
-              - name: homelab-oci-auth
-          ttlSecondsAfterFinished: 1200
+                  runAsUser: 0
+                  runAsGroup: 0
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: export
+                    image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
+                    args:
+                      - sonarr
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop:
+                          - ALL
+                    resources:
+                      requests:
+                        cpu: 50m
+                        memory: 64Mi
+                      limits:
+                        memory: 512Mi
+                    volumeMounts:
+                      - name: config
+                        mountPath: /config
+                        readOnly: true
+                      - name: exports
+                        mountPath: /exports
+                      - name: temporary
+                        mountPath: /tmp
+                volumes:
+                  - name: config
+                    persistentVolumeClaim:
+                      claimName: sonarr-lvm
+                  - name: exports
+                    persistentVolumeClaim:
+                      claimName: sonarr-backup-exports-lvm
+                  - name: temporary
+                    emptyDir:
+                      medium: Memory
+                      sizeLimit: 256Mi
+                imagePullSecrets:
+                  - name: homelab-oci-auth
+            ttlSecondsAfterFinished: 1200
   verification:
     verifyFilesPercent: 100
     quick:

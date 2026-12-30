@@ -7,7 +7,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
 spec:
   targetNamespace: media
   path: ./kubernetes/apps/media/storage
@@ -21,7 +20,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
 spec:
   targetNamespace: media
   path: ./kubernetes/apps/media/sonarr
@@ -40,7 +38,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
 spec:
   targetNamespace: media
   path: ./kubernetes/apps/media/radarr
@@ -59,7 +56,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
 spec:
   targetNamespace: media
   path: ./kubernetes/apps/media/prowlarr
@@ -78,7 +74,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
 spec:
   targetNamespace: media
   path: ./kubernetes/apps/media/qbittorrent
@@ -97,7 +92,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
 spec:
   targetNamespace: media
   path: ./kubernetes/apps/media/jellyfin
@@ -117,7 +111,6 @@ metadata:
   namespace: flux-system
   labels:
     homelab.jetersen.dev/flux-defaults: enabled
-    homelab.jetersen.dev/flux-homelab-source: enabled
     homelab.jetersen.dev/flux-wait: disabled
 spec:
   targetNamespace: media

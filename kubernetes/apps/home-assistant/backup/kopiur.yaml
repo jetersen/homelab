@@ -14,38 +14,14 @@ spec:
     passwordSecretRef:
       name: home-assistant-kopia-nas
       key: KOPIA_PASSWORD
-  create:
-    enabled: false
   mode: ReadWrite
-  catalog:
-    adoption: Ignore
-    periodicRefresh: true
-    refreshInterval: 24h
-  # Re-probe failed backups immediately.
-  health:
-    probe:
-      interval: 24h
-  scheduleDefaults:
-    timezone: Etc/UTC
-  concurrency:
-    maxConcurrentJobs: 1
   moverDefaults:
     securityContext:
       runAsUser: 0
       runAsGroup: 0
       runAsNonRoot: false
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        memory: 1Gi
     cache:
-      storageClassName: openebs-lvm-ephemeral
       capacity: 1Gi
-      metadataCacheSizeMb: 64
-      contentCacheSizeMb: 128
-    ttlSecondsAfterFinished: 1200
   maintenance:
     enabled: true
     mover:
@@ -80,38 +56,14 @@ spec:
     passwordSecretRef:
       name: home-assistant-kopia
       key: KOPIA_PASSWORD
-  create:
-    enabled: false
   mode: ReadOnly
-  catalog:
-    adoption: Ignore
-    periodicRefresh: true
-    refreshInterval: 24h
-  # Re-probe failed backups immediately.
-  health:
-    probe:
-      interval: 24h
-  scheduleDefaults:
-    timezone: Etc/UTC
-  concurrency:
-    maxConcurrentJobs: 1
   moverDefaults:
     securityContext:
       runAsUser: 0
       runAsGroup: 0
       runAsNonRoot: false
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        memory: 1Gi
     cache:
-      storageClassName: openebs-lvm-ephemeral
       capacity: 1Gi
-      metadataCacheSizeMb: 64
-      contentCacheSizeMb: 128
-    ttlSecondsAfterFinished: 1200
   maintenance:
     enabled: false
 ---
@@ -128,9 +80,9 @@ spec:
     username: home-assistant
     hostname: homelab
   sources:
-  - pvc:
-      name: home-assistant-backup-exports-lvm
-    sourcePathOverride: /data
+    - pvc:
+        name: home-assistant-backup-exports-lvm
+      sourcePathOverride: /data
   copyMethod: Direct
   defaultDeletionPolicy: Delete
   adoption: Ignore
@@ -145,72 +97,72 @@ spec:
     ignoreRules: []
     ignoreCacheDirs: false
   extraArgs:
-  - --inherit=false
-  - --clear-ignore
-  - --clear-dot-ignore
-  - --keep-latest=2147483647
-  - --keep-hourly=0
-  - --keep-daily=0
-  - --keep-weekly=0
-  - --keep-monthly=0
-  - --keep-annual=0
+    - --inherit=false
+    - --clear-ignore
+    - --clear-dot-ignore
+    - --keep-latest=2147483647
+    - --keep-hourly=0
+    - --keep-daily=0
+    - --keep-weekly=0
+    - --keep-monthly=0
+    - --keep-annual=0
   errorHandling:
     failFast: true
   hooks:
     beforeSnapshot:
-    - runJob:
-        timeout: 5m
-        jobSpec:
-          backoffLimit: 0
-          activeDeadlineSeconds: 240
-          template:
-            spec:
-              automountServiceAccountToken: false
-              restartPolicy: Never
-              securityContext:
-                runAsUser: 0
-                runAsGroup: 0
-                seccompProfile:
-                  type: RuntimeDefault
-              containers:
-              - name: export
-                image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
-                args:
-                - home-assistant
+      - runJob:
+          timeout: 5m
+          jobSpec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 240
+            template:
+              spec:
+                automountServiceAccountToken: false
+                restartPolicy: Never
                 securityContext:
-                  allowPrivilegeEscalation: false
-                  readOnlyRootFilesystem: true
-                  capabilities:
-                    drop:
-                    - ALL
-                resources:
-                  requests:
-                    cpu: 50m
-                    memory: 64Mi
-                  limits:
-                    memory: 512Mi
-                volumeMounts:
-                - name: config
-                  mountPath: /data
-                  readOnly: true
-                - name: exports
-                  mountPath: /exports
-                - name: temporary
-                  mountPath: /tmp
-              volumes:
-              - name: config
-                persistentVolumeClaim:
-                  claimName: home-assistant-pvc-lvm
-              - name: exports
-                persistentVolumeClaim:
-                  claimName: home-assistant-backup-exports-lvm
-              - name: temporary
-                emptyDir:
-                  medium: Memory
-                  sizeLimit: 256Mi
-              imagePullSecrets:
-              - name: homelab-oci-auth
-          ttlSecondsAfterFinished: 1200
+                  runAsUser: 0
+                  runAsGroup: 0
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: export
+                    image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
+                    args:
+                      - home-assistant
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop:
+                          - ALL
+                    resources:
+                      requests:
+                        cpu: 50m
+                        memory: 64Mi
+                      limits:
+                        memory: 512Mi
+                    volumeMounts:
+                      - name: config
+                        mountPath: /data
+                        readOnly: true
+                      - name: exports
+                        mountPath: /exports
+                      - name: temporary
+                        mountPath: /tmp
+                volumes:
+                  - name: config
+                    persistentVolumeClaim:
+                      claimName: home-assistant-pvc-lvm
+                  - name: exports
+                    persistentVolumeClaim:
+                      claimName: home-assistant-backup-exports-lvm
+                  - name: temporary
+                    emptyDir:
+                      medium: Memory
+                      sizeLimit: 256Mi
+                imagePullSecrets:
+                  - name: homelab-oci-auth
+            ttlSecondsAfterFinished: 1200
   verification:
     verifyFilesPercent: 100
     quick:
@@ -280,38 +232,14 @@ spec:
     passwordSecretRef:
       name: zigbee2mqtt-kopia-nas
       key: KOPIA_PASSWORD
-  create:
-    enabled: false
   mode: ReadWrite
-  catalog:
-    adoption: Ignore
-    periodicRefresh: true
-    refreshInterval: 24h
-  # Re-probe failed backups immediately.
-  health:
-    probe:
-      interval: 24h
-  scheduleDefaults:
-    timezone: Etc/UTC
-  concurrency:
-    maxConcurrentJobs: 1
   moverDefaults:
     securityContext:
       runAsUser: 0
       runAsGroup: 0
       runAsNonRoot: false
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        memory: 1Gi
     cache:
-      storageClassName: openebs-lvm-ephemeral
       capacity: 1Gi
-      metadataCacheSizeMb: 64
-      contentCacheSizeMb: 128
-    ttlSecondsAfterFinished: 1200
   maintenance:
     enabled: true
     mover:
@@ -346,38 +274,14 @@ spec:
     passwordSecretRef:
       name: zigbee2mqtt-kopia
       key: KOPIA_PASSWORD
-  create:
-    enabled: false
   mode: ReadOnly
-  catalog:
-    adoption: Ignore
-    periodicRefresh: true
-    refreshInterval: 24h
-  # Re-probe failed backups immediately.
-  health:
-    probe:
-      interval: 24h
-  scheduleDefaults:
-    timezone: Etc/UTC
-  concurrency:
-    maxConcurrentJobs: 1
   moverDefaults:
     securityContext:
       runAsUser: 0
       runAsGroup: 0
       runAsNonRoot: false
-    resources:
-      requests:
-        cpu: 100m
-        memory: 128Mi
-      limits:
-        memory: 1Gi
     cache:
-      storageClassName: openebs-lvm-ephemeral
       capacity: 1Gi
-      metadataCacheSizeMb: 64
-      contentCacheSizeMb: 128
-    ttlSecondsAfterFinished: 1200
   maintenance:
     enabled: false
 ---
@@ -394,9 +298,9 @@ spec:
     username: zigbee2mqtt
     hostname: homelab
   sources:
-  - pvc:
-      name: zigbee-backup-exports-lvm
-    sourcePathOverride: /data
+    - pvc:
+        name: zigbee-backup-exports-lvm
+      sourcePathOverride: /data
   copyMethod: Direct
   defaultDeletionPolicy: Delete
   adoption: Ignore
@@ -411,108 +315,108 @@ spec:
     ignoreRules: []
     ignoreCacheDirs: false
   extraArgs:
-  - --inherit=false
-  - --clear-ignore
-  - --clear-dot-ignore
-  - --keep-latest=2147483647
-  - --keep-hourly=0
-  - --keep-daily=0
-  - --keep-weekly=0
-  - --keep-monthly=0
-  - --keep-annual=0
+    - --inherit=false
+    - --clear-ignore
+    - --clear-dot-ignore
+    - --keep-latest=2147483647
+    - --keep-hourly=0
+    - --keep-daily=0
+    - --keep-weekly=0
+    - --keep-monthly=0
+    - --keep-annual=0
   errorHandling:
     failFast: true
   hooks:
     beforeSnapshot:
-    - runJob:
-        timeout: 5m
-        jobSpec:
-          backoffLimit: 0
-          activeDeadlineSeconds: 240
-          template:
-            spec:
-              automountServiceAccountToken: false
-              restartPolicy: Never
-              securityContext:
-                runAsUser: 0
-                runAsGroup: 0
-                seccompProfile:
-                  type: RuntimeDefault
-              containers:
-              - name: export
-                image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
-                args:
-                - zigbee
-                env:
-                - name: MQTT_SERVER
-                  value: mqtt://mosquitto:1883
-                - name: ZIGBEE2MQTT_CONFIG_MQTT_SERVER
-                  value: mqtt://mosquitto:1883
-                - name: ZIGBEE2MQTT_CONFIG_MQTT_CLIENT_ID
-                  value: zigbee2mqtt
-                - name: ZIGBEE2MQTT_CONFIG_MQTT_BASE_TOPIC
-                  value: zigbee2mqtt
-                - name: ZIGBEE2MQTT_CONFIG_SERIAL_PORT
-                  value: tcp://192.168.1.9:6638
-                - name: ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER
-                  value: zstack
-                - name: ZIGBEE2MQTT_CONFIG_SERIAL_BAUDRATE
-                  value: '115200'
-                - name: ZIGBEE2MQTT_CONFIG_SERIAL_RTSCTS
-                  value: 'false'
-                - name: ZIGBEE2MQTT_CONFIG_ADVANCED_CHANNEL
-                  value: '25'
-                - name: ZIGBEE2MQTT_CONFIG_ADVANCED_TRANSMIT_POWER
-                  value: '20'
-                - name: ZIGBEE2MQTT_CONFIG_HOMEASSISTANT_ENABLED
-                  value: 'true'
-                - name: ZIGBEE2MQTT_CONFIG_MQTT_USER
-                  valueFrom:
-                    secretKeyRef:
-                      name: zigbee2mqtt
-                      key: mqttUser
-                - name: ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD
-                  valueFrom:
-                    secretKeyRef:
-                      name: zigbee2mqtt
-                      key: mqttPassword
-                - name: ZIGBEE2MQTT_CONFIG_ADVANCED_NETWORK_KEY
-                  valueFrom:
-                    secretKeyRef:
-                      name: zigbee2mqtt
-                      key: zigbeeNetworkKey
-                - name: ZIGBEE2MQTT_CONFIG_ADVANCED_PAN_ID
-                  valueFrom:
-                    secretKeyRef:
-                      name: zigbee2mqtt
-                      key: zigbeePanId
-                - name: ZIGBEE2MQTT_CONFIG_ADVANCED_EXT_PAN_ID
-                  valueFrom:
-                    secretKeyRef:
-                      name: zigbee2mqtt
-                      key: zigbeeExtPanId
+      - runJob:
+          timeout: 5m
+          jobSpec:
+            backoffLimit: 0
+            activeDeadlineSeconds: 240
+            template:
+              spec:
+                automountServiceAccountToken: false
+                restartPolicy: Never
                 securityContext:
-                  allowPrivilegeEscalation: false
-                  readOnlyRootFilesystem: true
-                  capabilities:
-                    drop:
-                    - ALL
-                resources:
-                  requests:
-                    cpu: 50m
-                    memory: 64Mi
-                  limits:
-                    memory: 256Mi
-                volumeMounts:
-                - name: exports
-                  mountPath: /exports
-              volumes:
-              - name: exports
-                persistentVolumeClaim:
-                  claimName: zigbee-backup-exports-lvm
-              imagePullSecrets:
-              - name: homelab-oci-auth
-          ttlSecondsAfterFinished: 1200
+                  runAsUser: 0
+                  runAsGroup: 0
+                  seccompProfile:
+                    type: RuntimeDefault
+                containers:
+                  - name: export
+                    image: forgejo.jetersen.dev/jetersen/homelab/backup-helper:0.6.3@sha256:2cd2ca623b67bf5e6b5a04b9c648f3b74833cec2efe034c0d889df20b2c7468a
+                    args:
+                      - zigbee
+                    env:
+                      - name: MQTT_SERVER
+                        value: mqtt://mosquitto:1883
+                      - name: ZIGBEE2MQTT_CONFIG_MQTT_SERVER
+                        value: mqtt://mosquitto:1883
+                      - name: ZIGBEE2MQTT_CONFIG_MQTT_CLIENT_ID
+                        value: zigbee2mqtt
+                      - name: ZIGBEE2MQTT_CONFIG_MQTT_BASE_TOPIC
+                        value: zigbee2mqtt
+                      - name: ZIGBEE2MQTT_CONFIG_SERIAL_PORT
+                        value: tcp://192.168.1.9:6638
+                      - name: ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER
+                        value: zstack
+                      - name: ZIGBEE2MQTT_CONFIG_SERIAL_BAUDRATE
+                        value: '115200'
+                      - name: ZIGBEE2MQTT_CONFIG_SERIAL_RTSCTS
+                        value: 'false'
+                      - name: ZIGBEE2MQTT_CONFIG_ADVANCED_CHANNEL
+                        value: '25'
+                      - name: ZIGBEE2MQTT_CONFIG_ADVANCED_TRANSMIT_POWER
+                        value: '20'
+                      - name: ZIGBEE2MQTT_CONFIG_HOMEASSISTANT_ENABLED
+                        value: 'true'
+                      - name: ZIGBEE2MQTT_CONFIG_MQTT_USER
+                        valueFrom:
+                          secretKeyRef:
+                            name: zigbee2mqtt
+                            key: mqttUser
+                      - name: ZIGBEE2MQTT_CONFIG_MQTT_PASSWORD
+                        valueFrom:
+                          secretKeyRef:
+                            name: zigbee2mqtt
+                            key: mqttPassword
+                      - name: ZIGBEE2MQTT_CONFIG_ADVANCED_NETWORK_KEY
+                        valueFrom:
+                          secretKeyRef:
+                            name: zigbee2mqtt
+                            key: zigbeeNetworkKey
+                      - name: ZIGBEE2MQTT_CONFIG_ADVANCED_PAN_ID
+                        valueFrom:
+                          secretKeyRef:
+                            name: zigbee2mqtt
+                            key: zigbeePanId
+                      - name: ZIGBEE2MQTT_CONFIG_ADVANCED_EXT_PAN_ID
+                        valueFrom:
+                          secretKeyRef:
+                            name: zigbee2mqtt
+                            key: zigbeeExtPanId
+                    securityContext:
+                      allowPrivilegeEscalation: false
+                      readOnlyRootFilesystem: true
+                      capabilities:
+                        drop:
+                          - ALL
+                    resources:
+                      requests:
+                        cpu: 50m
+                        memory: 64Mi
+                      limits:
+                        memory: 256Mi
+                    volumeMounts:
+                      - name: exports
+                        mountPath: /exports
+                volumes:
+                  - name: exports
+                    persistentVolumeClaim:
+                      claimName: zigbee-backup-exports-lvm
+                imagePullSecrets:
+                  - name: homelab-oci-auth
+            ttlSecondsAfterFinished: 1200
   verification:
     verifyFilesPercent: 100
     quick:

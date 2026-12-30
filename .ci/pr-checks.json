@@ -22,6 +22,11 @@
     ".editorconfig",
     ".forgejo/workflows/check-style-csharp.yaml"
   ],
+  "go": [
+    "infrastructure/backup/image/**",
+    ".ci/actions/check-go/**",
+    ".forgejo/workflows/check-go.yaml"
+  ],
   "dnscontrol": [
     "infrastructure/dns/compat/**",
     "infrastructure/dns/install.sh",

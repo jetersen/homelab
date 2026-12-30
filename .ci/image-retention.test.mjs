@@ -10,13 +10,15 @@ import {
   run,
 } from "./image-retention.mjs";
 
+const allComponents = ["backup-helper", "renovate-operator", "renovate-worker", "runner-job"];
 const now = Date.now();
 const date = (days) => new Date(now - days * 86_400_000).toISOString();
 const digest = (letter) => `sha256:${letter.repeat(64)}`;
-const pins = () => ({ "runner-job": new Set(["0.1.0"]), "backup-helper": new Set(["0.1.0"]) });
+const pins = () =>
+  Object.fromEntries(allComponents.map((component) => [component, new Set(["0.1.0"])]));
 function inventory() {
   let id = 0;
-  return ["runner-job", "backup-helper"].flatMap((component) =>
+  return allComponents.flatMap((component) =>
     ["0.1.0", "0.2.0", "0.9.0", "0.10.0", "1.0.0", "1.1.0", "main", "keep-recovery"].map(
       (version) => ({
         id: ++id,
@@ -37,7 +39,7 @@ const digestPattern = (version) => /^sha256:[a-f0-9]{64}$/.test(version);
 
 test("preserves three semantic releases, old configuration pins and moving/keep tags", () => {
   const plan = retentionPlan(inventory(), pins(), now);
-  for (const component of ["runner-job", "backup-helper"]) {
+  for (const component of allComponents) {
     assert.deepEqual(
       plan[component].remove.map((p) => p.version),
       ["0.2.0", "0.9.0"],
@@ -67,6 +69,9 @@ test("reads version and digest pins from Kubernetes and CI configuration", () =>
     `image: registry.invalid/owner/homelab/runner-job:0.1.0@${digest("b")}\n` +
       `docker://registry.invalid/owner/homelab/backup-helper:1.0.0\n` +
       `image: registry.invalid/owner/homelab/runner-job@${digest("c")}\n` +
+      `image: registry.invalid/owner/homelab/renovate-worker:0.10.1@${digest("d")}\n` +
+      `    image:\n      registry: "registry.invalid"\n      repository: "owner/homelab/renovate-operator"\n      tag: 0.5.0@${digest("e")}\n` +
+      "    image:\n      registry: registry.invalid\n      repository: owner/homelab/renovate-operator\n      tag:\n      pullPolicy: IfNotPresent\n" +
       "image: registry.invalid/owner/homelab/flux:main\n" +
       "image: other.invalid/owner/homelab/runner-job:9.9.9\n",
     "registry.invalid",
@@ -74,6 +79,8 @@ test("reads version and digest pins from Kubernetes and CI configuration", () =>
   );
   assert.deepEqual([...result["runner-job"]], ["0.1.0", digest("b"), digest("c")]);
   assert.deepEqual([...result["backup-helper"]], ["1.0.0"]);
+  assert.deepEqual([...result["renovate-worker"]], ["0.10.1", digest("d")]);
+  assert.deepEqual([...result["renovate-operator"]], ["0.5.0", digest("e")]);
 });
 
 test("refuses cleanup when the Rocket runner pin is unavailable or incomplete", async () => {
@@ -186,7 +193,7 @@ test("dry runs never delete; changed inventories or stale checkouts abort applic
   );
   assert.equal(removed.length, 0);
   await run({ client, repository: "homelab", pins: pins(), apply: true });
-  assert.equal(removed.length, 4);
+  assert.equal(removed.length, 8);
 });
 
 test("verifies that deletions completed and protected versions survived", async () => {

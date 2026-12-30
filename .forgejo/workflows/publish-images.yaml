@@ -91,7 +91,7 @@ jobs:
           registry: forgejo.jetersen.dev
           repository: ${{ forgejo.repository }}
       - id: retention
-        if: env.BACKUP_HELPER_VERSION != '' || env.RUNNER_JOB_VERSION != ''
+        if: env.BACKUP_HELPER_VERSION != '' || env.RUNNER_JOB_VERSION != '' || env.RENOVATE_OPERATOR_VERSION != '' || env.RENOVATE_WORKER_VERSION != ''
         run: echo 'enabled=true' >> "$GITHUB_OUTPUT"
   # Retention inspects active containers on the shared Kubernetes Docker backend.
   retain:
@@ -100,7 +100,7 @@ jobs:
     runs-on: [linux-docker, runner-kubernetes]
     timeout-minutes: 10
     steps:
-      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: https://github.com/actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Authenticate with the package integration
         id: auth
         uses: https://github.com/actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0

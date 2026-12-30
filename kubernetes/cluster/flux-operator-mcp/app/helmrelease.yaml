@@ -11,8 +11,12 @@ spec:
     kind: OCIRepository
   values:
     resources:
+      requests:
+        cpu: 10m
+        memory: 32Mi
       limits:
         cpu: null
+        memory: 128Mi
     transport: http
     readonly: true
     networkPolicy:

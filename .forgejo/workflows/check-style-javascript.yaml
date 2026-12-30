@@ -17,5 +17,5 @@ jobs:
           persist-credentials: false
       - run: npm ci --ignore-scripts
       - run: npm run check:javascript
-      - run: node --test .ci/setup-tool.test.mjs .ci/image-retention.test.mjs infrastructure/dns/creds.test.mjs .ci/pr-checks-gate.test.mjs
+      - run: node --test .ci/setup-tool.test.mjs .ci/image-publishing.test.mjs .ci/image-retention.test.mjs .ci/pr-checks.test.mjs .ci/pr-checks-gate.test.mjs infrastructure/dns/creds.test.mjs .agents/skills/unifi-network/scripts/request.test.mjs
       - run: node .ci/generate-pr-checks.mjs --check

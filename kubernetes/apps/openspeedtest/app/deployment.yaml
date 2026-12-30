@@ -34,6 +34,9 @@ spec:
           resources:
             requests:
               cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
           image: docker.io/openspeedtest/latest:v2.0.9@sha256:ba63bc8396e5ea334b58b96d925cd173957649935abb88efc9d8ada112cc45f8
           ports:
             - name: http

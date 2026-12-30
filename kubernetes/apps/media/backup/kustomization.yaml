@@ -8,3 +8,5 @@ resources:
 - sonarr-nas-secret.sops.yaml
 - nas-storage.sops.yaml
 - kopiur.yaml
+components:
+- ../../../components/kopiur-repository-defaults
