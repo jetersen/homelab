@@ -217,6 +217,7 @@ jobs:
         shell: bash
         env:
           BASE_SHA: ${{ forgejo.event.pull_request.base.sha }}
+          FLATE_ALLOW_MISSING_KINDS: Secret
         run: |
           set -euo pipefail
           cache_dir="$RUNNER_TEMP/flate-cache"
